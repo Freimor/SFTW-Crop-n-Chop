@@ -261,7 +261,7 @@ export function PreviewStage({
                     style={{ fontFamily: "inherit" }}
                     pointerEvents="none"
                   >
-                    {shape.part.quantity > 1 ? `${shape.part.name} ${shape.placement.instance}` : shape.part.name}
+                    {`${shape.part.name} ${shape.placement.instance}`}
                   </text>
                 ) : null}
               </g>
