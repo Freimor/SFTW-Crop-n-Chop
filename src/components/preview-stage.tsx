@@ -205,7 +205,7 @@ export function PreviewStage({
             </div>
           </div>
         ) : null}
-        <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} className="h-full w-full" role="img" aria-label="Предпросмотр раскладки">
+        <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} className="h-full w-full font-sans" role="img" aria-label="Предпросмотр раскладки">
           <rect x={0} y={0} width={sheet.width} height={sheet.height} fill="#f8fafc" stroke="#243044" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
           {settings.showGrid
             ? Array.from({ length: Math.floor(sheet.width / grid) }, (_, index) => {
@@ -260,7 +260,7 @@ export function PreviewStage({
                     dominantBaseline="middle"
                     fill="#1c1915"
                     fontSize={Math.min(16, Math.max(4, Math.min(shape.placement.width, shape.placement.height) * 0.2))}
-                    fontFamily="var(--font-inter), sans-serif"
+                    style={{ fontFamily: "inherit" }}
                     pointerEvents="none"
                   >
                     {shape.part.quantity > 1 ? `${shape.part.name} ${shape.placement.instance}` : shape.part.name}
@@ -349,14 +349,14 @@ function Ruler({ width, height, step, font }: { width: number; height: number; s
   const ys: number[] = [];
   for (let x = 0; x <= width + 0.01; x += step) xs.push(Math.min(x, width));
   for (let y = 0; y <= height + 0.01; y += step) ys.push(Math.min(y, height));
-  const tick = font * 0.45;
+  const tick = font * 0.35;
   return (
-    <g fill="#6e6e6e" stroke="#bdbdbd" fontSize={font} fontWeight={400} fontFamily="var(--font-ibm), ui-monospace, monospace">
+    <g fontSize={font} fontWeight={400} style={{ fontFamily: "inherit" }}>
       {xs.map((x) => (
         <g key={`rx${x}`}>
-          <line x1={x} y1={0} x2={x} y2={-tick} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <line x1={x} y1={0} x2={x} y2={-tick} stroke="#a3a3a3" strokeWidth={1} vectorEffect="non-scaling-stroke" />
           {x > 0 ? (
-            <text x={x} y={-tick - font * 0.25} textAnchor="middle">
+            <text x={x} y={-tick - font * 0.28} textAnchor="middle" fill="#e8e8e8" stroke="none">
               {Math.round(x)}
             </text>
           ) : null}
@@ -364,9 +364,9 @@ function Ruler({ width, height, step, font }: { width: number; height: number; s
       ))}
       {ys.map((y) => (
         <g key={`ry${y}`}>
-          <line x1={0} y1={y} x2={-tick} y2={y} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <line x1={0} y1={y} x2={-tick} y2={y} stroke="#a3a3a3" strokeWidth={1} vectorEffect="non-scaling-stroke" />
           {y > 0 ? (
-            <text x={-tick - font * 0.2} y={y} textAnchor="end" dominantBaseline="middle">
+            <text x={-tick - font * 0.28} y={y} textAnchor="end" dominantBaseline="middle" fill="#e8e8e8" stroke="none">
               {Math.round(y)}
             </text>
           ) : null}

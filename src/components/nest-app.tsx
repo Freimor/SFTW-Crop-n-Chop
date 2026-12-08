@@ -238,15 +238,19 @@ export function NestApp() {
           <span className="chamfer-brand grid size-9 place-items-center border border-[#ff6b00] bg-[#2a2a2a] font-mono text-[11px] font-medium text-[#ff6b00]">21</span>
           <p className="font-heading text-sm font-semibold tracking-[0.22em] uppercase">Раскройка</p>
         </div>
-        <label className="min-w-40 flex-1 text-[11px] text-muted-foreground">
-          Проект
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] tracking-[0.12em] text-muted-foreground uppercase">Проект</span>
           <input
             value={projectName}
             aria-label="Имя проекта"
+            size={Math.min(32, Math.max(projectName.length, 6))}
             onChange={(event) => setProjectName(event.target.value)}
-            className="mt-1 h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground"
+            className="h-8 max-w-64 min-w-16 rounded-md border border-input bg-[#2a2a2a] px-2 text-sm text-foreground [field-sizing:content]"
           />
-        </label>
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            {sheetCount} {plural(sheetCount, "лист", "листа", "листов")}
+          </span>
+        </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => projectRef.current?.click()}>
             Открыть
@@ -286,10 +290,7 @@ export function NestApp() {
       </header>
       <div className="shrink-0 border-b border-border bg-card/70 px-4 py-2">
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] font-normal text-muted-foreground">
-          <span>
-            {sheetCount} {plural(sheetCount, "лист", "листа", "листов")}
-            {busy && progress ? ` · ${progress.placed} из ${progress.total}` : ""}
-          </span>
+          <span>{busy && progress ? `${progress.placed} из ${progress.total}` : ""}</span>
           <span>
             Рабочая зона {formatMm(field.width, 0)}×{formatMm(field.height, 0)} мм · {total}{" "}
             {plural(total, "деталь", "детали", "деталей")}
