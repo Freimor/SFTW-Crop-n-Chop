@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,7 @@ export function SheetPanel({
   layoutSettings,
   activeSheet,
   onSheet,
+  hoveredId,
 }: {
   settings: SheetSettings;
   onChange: (patch: Partial<SheetSettings>) => void;
@@ -36,6 +38,7 @@ export function SheetPanel({
   layoutSettings: SheetSettings | null;
   activeSheet: number;
   onSheet: (index: number) => void;
+  hoveredId: string | null;
 }) {
   const activePreset = SHEET_PRESETS.find(
     (preset) => preset.width === settings.width && preset.height === settings.height,
@@ -43,6 +46,14 @@ export function SheetPanel({
 
   const byId = new Map(parts.map((part) => [part.id, part]));
   const sheet = layoutSettings ?? settings;
+  const listRef = useRef<HTMLDivElement>(null);
+  const hotSheets = new Set(
+    hoveredId && result ? result.placements.filter((placement) => placement.partId === hoveredId).map((placement) => placement.sheet) : [],
+  );
+
+  useEffect(() => {
+    listRef.current?.querySelector("[data-hot='true']")?.scrollIntoView({ block: "nearest" });
+  }, [hoveredId]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -191,15 +202,19 @@ export function SheetPanel({
         {stale ? <p className="text-xs leading-5 text-muted-foreground">Чертёж устарел. Разложите ещё раз перед экспортом.</p> : null}
       </div>
       {result && result.sheetCount > 0 ? (
-        <div className="flex max-h-80 min-h-0 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2 lg:max-h-none lg:min-h-36 lg:flex-1">
-          {result.sheets.map((item) => (
+        <div ref={listRef} className="flex max-h-80 min-h-0 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2 lg:max-h-none lg:min-h-36 lg:flex-1">
+          {result.sheets.map((item) => {
+            const holds = hotSheets.has(item.index);
+            return (
             <button
               key={item.index}
               type="button"
+              data-hot={holds ? "true" : undefined}
               onClick={() => onSheet(item.index)}
               className={cn(
                 "flex w-full shrink-0 items-center gap-2 rounded-lg border bg-card p-1.5 text-left",
-                item.index === activeSheet ? "border-[#ff6b00]" : "border-transparent",
+                holds ? "border-[#ff6b00] bg-[#ff6b00]/20" : item.index === activeSheet ? "border-[#ff6b00]" : "border-transparent",
+                hoveredId && !holds && "opacity-40",
               )}
             >
               <svg
@@ -225,7 +240,18 @@ export function SheetPanel({
                         placement.y,
                       ),
                     );
-                    return <path key={`${placement.partId}-${placement.instance}`} d={d} fill={part.color} fillOpacity={0.9} fillRule="evenodd" />;
+                    const marked = hoveredId === part.id;
+                    return (
+                      <path
+                        key={`${placement.partId}-${placement.instance}`}
+                        d={d}
+                        fill={part.color}
+                        fillOpacity={marked ? 1 : hoveredId ? 0.2 : 0.9}
+                        stroke={marked ? "#ff6b00" : "none"}
+                        strokeWidth={sheet.width / 40}
+                        fillRule="evenodd"
+                      />
+                    );
                   })}
               </svg>
               <span className="min-w-0 text-xs">
@@ -233,7 +259,8 @@ export function SheetPanel({
                 <span className="text-muted-foreground">{formatPercent(item.utilization)}</span>
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
       ) : null}
     </div>

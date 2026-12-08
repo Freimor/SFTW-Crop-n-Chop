@@ -316,6 +316,7 @@ export function NestApp() {
             parts={parts}
             layoutSettings={frozen?.settings ?? null}
             activeSheet={Math.min(activeSheet, Math.max(0, (frozen?.result.sheetCount ?? 1) - 1))}
+            hoveredId={hoveredId}
             onSheet={setActiveSheet}
           />
         </aside>
