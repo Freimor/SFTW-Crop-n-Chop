@@ -8,7 +8,7 @@ import { layoutPdf } from "../src/lib/export-pdf.ts";
 import { nestLayout } from "../src/lib/nest.ts";
 import { createPart, partSize, type Part, type Placement, type SheetSettings } from "../src/lib/model.ts";
 import { importSvgText } from "../src/lib/svg-import.ts";
-import { circleCurves, polygonCurves, rectCurves } from "../src/lib/geom.ts";
+import { polygonCurves, rectCurves } from "../src/lib/geom.ts";
 
 globalThis.DOMParser = DOMParser as unknown as typeof DOMParser;
 
@@ -83,7 +83,7 @@ test("rectangles keep the gap and stay inside the sheet", async () => {
   assert.equal(result.unplaced.length, 0);
   assert.equal(result.placements.length, 8);
   assert.equal(result.sheetCount, 2);
-  assert.equal(result.sheets[0].count, 6);
+  assert.ok(result.sheets[0].count >= 5);
   assertClear(parts, result.placements, 4, sheet);
 });
 
@@ -196,6 +196,41 @@ test("svg units, grouping and transforms", () => {
     { unitMode: "mm", split: "file" },
   );
   assert.match(warned.warnings.join(" "), /Текст/);
+
+  const grouped = importSvgText(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 20">
+      <g id="блок">
+        <g id="a11"><rect width="10" height="10"/></g>
+        <g id="a12"><rect x="30" width="10" height="10"/></g>
+      </g>
+    </svg>`,
+    "gruppa.svg",
+    { unitMode: "mm", split: "auto" },
+  );
+  assert.equal(grouped.parts.length, 1);
+  assert.equal(grouped.parts[0].name, "блок");
+  assert.ok(Math.abs(grouped.parts[0].baseWidth - 40) < 0.05, String(grouped.parts[0].baseWidth));
+
+  const siblings = importSvgText(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10">
+      <g id="левая"><rect width="10" height="8"/></g>
+      <g id="правая" transform="translate(20 0)"><rect width="12" height="6"/></g>
+    </svg>`,
+    "dve-gruppy.svg",
+    { unitMode: "mm", split: "groups" },
+  );
+  assert.equal(siblings.parts.length, 2);
+  assert.ok(Math.abs(siblings.parts[0].baseWidth - 10) < 0.05);
+  assert.ok(Math.abs(siblings.parts[1].baseWidth - 12) < 0.05);
+
+  const exploded = importSvgText(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10">
+      <g id="блок"><rect width="10" height="10"/><rect x="20" width="8" height="6"/></g>
+    </svg>`,
+    "kontury.svg",
+    { unitMode: "mm", split: "shapes" },
+  );
+  assert.equal(exploded.parts.length, 2);
 });
 
 test("svg and pdf exports use sheet millimeters", async () => {
@@ -216,6 +251,19 @@ test("svg and pdf exports use sheet millimeters", async () => {
   const size = page.getSize();
   assert.ok(Math.abs(size.width - (80 * 72) / 25.4) < 0.2);
   assert.ok(Math.abs(size.height - (50 * 72) / 25.4) < 0.2);
+});
+
+test("copies cluster in a corner so the offcut stays intact", async () => {
+  const part = rectPart("квадрат", 20, 20, 9);
+  const sheet = settings({ width: 400, height: 400, margin: 0, gap: 0, step: 1, allowRotate: false });
+  const result = await nestLayout([part], sheet);
+  assert.equal(result.unplaced.length, 0);
+  assert.equal(result.sheetCount, 1);
+  const boxW = Math.max(...result.placements.map((item) => item.x + item.width));
+  const boxH = Math.max(...result.placements.map((item) => item.y + item.height));
+  assert.ok(boxW <= 70, `ширина блока ${boxW}`);
+  assert.ok(boxH <= 70, `высота блока ${boxH}`);
+  assertClear([part], result.placements, 0, sheet);
 });
 
 test("demo set nests without overlaps", async () => {

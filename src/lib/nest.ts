@@ -95,9 +95,21 @@ function fitsField(variant: Variant, usableW: number, usableH: number): boolean 
   return variant.width <= usableW + 1e-3 && variant.height <= usableH + 1e-3;
 }
 
+function packArea(spot: Spot): number {
+  return spot.maxRight * spot.maxBottom;
+}
+
+function packSide(spot: Spot): number {
+  return Math.max(spot.maxRight, spot.maxBottom);
+}
+
 function better(a: Spot, b: Spot): boolean {
-  if (Math.abs(a.maxBottom - b.maxBottom) > 0.01) return a.maxBottom < b.maxBottom;
-  if (Math.abs(a.maxRight - b.maxRight) > 0.01) return a.maxRight < b.maxRight;
+  const sideA = packSide(a);
+  const sideB = packSide(b);
+  if (Math.abs(sideA - sideB) > 0.5) return sideA < sideB;
+  const areaA = packArea(a);
+  const areaB = packArea(b);
+  if (Math.abs(areaA - areaB) > 1) return areaA < areaB;
   if (Math.abs(a.y - b.y) > 0.01) return a.y < b.y;
   return a.x < b.x;
 }
@@ -154,20 +166,26 @@ async function findBest(
 
       const y = margin + iy * step;
       const maxBottom = Math.max(sheet.usedBottom, y + variant.height);
-      if (best && maxBottom > best.maxBottom + 0.01) break;
+      if (best) {
+        const minRight = Math.max(sheet.usedRight, margin + variant.width);
+        if (Math.max(maxBottom, minRight) > packSide(best) + 0.5) break;
+      }
 
       for (let ix = 0; ix <= maxIx; ix++) {
         const x = margin + ix * step;
         if (x + variant.width > settings.width - margin + 1e-3) break;
         const maxRight = Math.max(sheet.usedRight, x + variant.width);
-        if (best && Math.abs(maxBottom - best.maxBottom) <= 0.01 && maxRight > best.maxRight + 0.01) break;
-        if (
-          best &&
-          Math.abs(maxBottom - best.maxBottom) <= 0.01 &&
-          Math.abs(maxRight - best.maxRight) <= 0.01 &&
-          (y > best.y + 0.01 || (Math.abs(y - best.y) <= 0.01 && x >= best.x - 0.01))
-        ) {
-          continue;
+        const side = Math.max(maxRight, maxBottom);
+        if (best && side > packSide(best) + 0.5) break;
+        if (best && Math.abs(side - packSide(best)) <= 0.5) {
+          const area = maxRight * maxBottom;
+          if (area > packArea(best) + 1) break;
+          if (
+            Math.abs(area - packArea(best)) <= 1 &&
+            (y > best.y + 0.01 || (Math.abs(y - best.y) <= 0.01 && x >= best.x - 0.01))
+          ) {
+            continue;
+          }
         }
 
         if (ix + variant.mask.cols > sheet.cols || iy + variant.mask.rows > sheet.rows) continue;

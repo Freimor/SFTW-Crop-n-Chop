@@ -22,9 +22,8 @@ const UNITS: Array<{ id: UnitMode; label: string }> = [
 ];
 
 const SPLITS: Array<{ id: SplitMode; label: string }> = [
-  { id: "auto", label: "Авто" },
+  { id: "auto", label: "Сохранять группы" },
   { id: "file", label: "Весь файл — одна деталь" },
-  { id: "groups", label: "Каждая группа" },
   { id: "shapes", label: "Каждый контур" },
 ];
 
@@ -124,7 +123,7 @@ export function PartsPanel({
           </select>
         </label>
         <p className="text-xs leading-5 text-muted-foreground">
-          Настройка действует на следующие файлы. Размер уже загруженной детали можно поправить полем «ширина».
+          Фигуры внутри группы остаются одной деталью. «Каждый контур» разбирает группы. Настройка действует на следующие файлы.
         </p>
       </div>
 

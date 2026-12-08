@@ -136,7 +136,7 @@ export function SheetPanel({
             ))}
           </div>
           <p className="text-xs leading-5 text-muted-foreground">
-            Детали встают на сетку. Зазор не будет меньше заданного, но может вырасти на величину шага.
+            Детали собираются в угол, чтобы остаток листа остался одним куском. Зазор не меньше заданного, но может вырасти на величину шага.
           </p>
         </div>
         <div className="flex items-center justify-between gap-3">

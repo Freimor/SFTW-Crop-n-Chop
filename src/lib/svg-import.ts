@@ -279,19 +279,6 @@ function graphicalChildren(el: Element): Element[] {
   });
 }
 
-function unwrap(el: Element): Element {
-  let current = el;
-  for (let i = 0; i < 5; i++) {
-    const kids = graphicalChildren(current);
-    if (kids.length === 1 && (kids[0].localName === "g" || kids[0].localName === "a")) {
-      current = kids[0];
-      continue;
-    }
-    break;
-  }
-  return current;
-}
-
 function partFromElement(
   el: Element,
   parent: Mat,
@@ -375,28 +362,8 @@ function nodesForSplit(svg: Element, split: SplitMode): Array<{ element: Element
 
   if (split === "file") return [{ element: svg, parent: IDENTITY, outermost: true }];
 
-  const root = split === "auto" ? unwrap(svg) : svg;
-  const kids = graphicalChildren(root);
-  if ((split === "auto" && kids.length <= 1) || kids.length === 0) {
-    return [{ element: svg, parent: IDENTITY, outermost: true }];
-  }
-
-  const parent = mul(matrixAbove(svg, root), localMatrix(root, root === svg));
-  return kids.map((child) => ({ element: child, parent, outermost: false }));
-}
-
-function matrixAbove(svg: Element, target: Element): Mat {
-  if (target === svg) return IDENTITY;
-  const chain: Element[] = [];
-  let current: Element | null = target.parentElement;
-  while (current && current !== svg) {
-    chain.push(current);
-    current = current.parentElement;
-  }
-  chain.reverse();
-  let matrix = IDENTITY;
-  for (const el of chain) {
-    matrix = mul(matrix, localMatrix(el, false));
-  }
-  return matrix;
+  // auto and groups: a <g> is one detail. Paths inside it keep their places.
+  const kids = graphicalChildren(svg);
+  if (!kids.length) return [{ element: svg, parent: IDENTITY, outermost: true }];
+  return kids.map((child) => ({ element: child, parent: IDENTITY, outermost: false }));
 }
