@@ -43,12 +43,17 @@ export type Part = {
   warnings: string[];
 };
 
+export type RotationMode = "none" | "quarter" | "free";
+
+export const ANGLE_STEPS = [5, 10, 15, 30, 45] as const;
+
 export type SheetSettings = {
   width: number;
   height: number;
   margin: number;
   gap: number;
-  allowRotate: boolean;
+  rotationMode: RotationMode;
+  angleStep: number;
   step: number;
   includeOutline: boolean;
   showLabels: boolean;
@@ -61,7 +66,8 @@ export const DEFAULT_SETTINGS: SheetSettings = {
   height: 2440,
   margin: 10,
   gap: 5,
-  allowRotate: true,
+  rotationMode: "quarter",
+  angleStep: 15,
   step: 2,
   includeOutline: false,
   showLabels: true,
@@ -234,7 +240,8 @@ export function layoutSignature(parts: Part[], settings: SheetSettings): string 
     settings.height,
     settings.margin,
     settings.gap,
-    settings.allowRotate ? 1 : 0,
+    settings.rotationMode,
+    settings.angleStep,
     settings.step,
     pieces.join("|"),
   ].join(";");

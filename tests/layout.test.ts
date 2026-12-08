@@ -18,7 +18,8 @@ function settings(patch: Partial<SheetSettings> = {}): SheetSettings {
     height: 200,
     margin: 0,
     gap: 0,
-    allowRotate: true,
+    rotationMode: "quarter",
+    angleStep: 15,
     step: 1,
     includeOutline: false,
     showLabels: true,
@@ -89,14 +90,26 @@ test("rectangles keep the gap and stay inside the sheet", async () => {
 
 test("a long part rotates onto a narrow sheet", async () => {
   const part = rectPart("рейка", 80, 18, 1);
-  const blocked = await nestLayout([part], settings({ width: 40, height: 100, allowRotate: false }));
+  const blocked = await nestLayout([part], settings({ width: 40, height: 100, rotationMode: "none" }));
   assert.equal(blocked.placements.length, 0);
   assert.equal(blocked.unplaced[0]?.count, 1);
 
-  const fitted = await nestLayout([part], settings({ width: 40, height: 100, allowRotate: true }));
+  const fitted = await nestLayout([part], settings({ width: 40, height: 100, rotationMode: "quarter" }));
   assert.equal(fitted.placements.length, 1);
   assert.equal(fitted.placements[0].rotation, 90);
   assert.ok(fitted.placements[0].width < fitted.placements[0].height);
+});
+
+test("a long part fits only when arbitrary angles are allowed", async () => {
+  const part = rectPart("рейка", 100, 10, 1);
+  const upright = await nestLayout([part], settings({ width: 80, height: 80, rotationMode: "quarter" }));
+  assert.equal(upright.placements.length, 0);
+
+  const sheet = settings({ width: 80, height: 80, rotationMode: "free", angleStep: 15, step: 1 });
+  const angled = await nestLayout([part], sheet);
+  assert.equal(angled.placements.length, 1);
+  assert.ok(angled.placements[0].rotation % 90 !== 0);
+  assertClear([part], angled.placements, 0, sheet);
 });
 
 test("quantity spills onto the next sheet", async () => {
@@ -255,7 +268,7 @@ test("svg and pdf exports use sheet millimeters", async () => {
 
 test("copies cluster in a corner so the offcut stays intact", async () => {
   const part = rectPart("квадрат", 20, 20, 9);
-  const sheet = settings({ width: 400, height: 400, margin: 0, gap: 0, step: 1, allowRotate: false });
+  const sheet = settings({ width: 400, height: 400, margin: 0, gap: 0, step: 1, rotationMode: "none" });
   const result = await nestLayout([part], sheet);
   assert.equal(result.unplaced.length, 0);
   assert.equal(result.sheetCount, 1);
@@ -274,7 +287,7 @@ test("demo set nests without overlaps", async () => {
     margin: 10,
     gap: 5,
     step: 2,
-    allowRotate: true,
+    rotationMode: "quarter",
   });
   const started = performance.now();
   const result = await nestLayout(parts, sheet);

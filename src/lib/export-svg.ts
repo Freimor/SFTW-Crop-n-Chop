@@ -11,6 +11,7 @@ export function sheetSvg(parts: Part[], result: NestResult, settings: SheetSetti
       if (!part) return "";
       const curves = placeCurves(
         part.curves,
+        part.baseOuters,
         placement.rotation,
         part.baseWidth,
         part.baseHeight,

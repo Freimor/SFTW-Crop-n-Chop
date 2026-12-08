@@ -124,7 +124,7 @@ export function PreviewStage({
           part,
           placement,
           d: curvesToD(
-            placeCurves(part.curves, placement.rotation, part.baseWidth, part.baseHeight, part.scale, placement.x, placement.y),
+            placeCurves(part.curves, part.baseOuters, placement.rotation, part.baseWidth, part.baseHeight, part.scale, placement.x, placement.y),
           ),
         },
       ];
@@ -299,6 +299,7 @@ export function PreviewStage({
                     const d = curvesToD(
                       placeCurves(
                         part.curves,
+                        part.baseOuters,
                         placement.rotation,
                         part.baseWidth,
                         part.baseHeight,

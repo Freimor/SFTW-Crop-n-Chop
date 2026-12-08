@@ -35,14 +35,21 @@ function loadSettings(): SheetSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    const parsed = JSON.parse(raw) as Partial<SheetSettings>;
+    const parsed = JSON.parse(raw) as Partial<SheetSettings> & { allowRotate?: boolean };
+    const angleStep = Number(parsed.angleStep);
     const next: SheetSettings = {
       ...DEFAULT_SETTINGS,
       width: Number(parsed.width) || DEFAULT_SETTINGS.width,
       height: Number(parsed.height) || DEFAULT_SETTINGS.height,
       margin: Number(parsed.margin),
       gap: Number(parsed.gap),
-      allowRotate: parsed.allowRotate !== false,
+      rotationMode:
+        parsed.rotationMode === "none" || parsed.rotationMode === "quarter" || parsed.rotationMode === "free"
+          ? parsed.rotationMode
+          : parsed.allowRotate === false
+            ? "none"
+            : "quarter",
+      angleStep: angleStep === 5 || angleStep === 10 || angleStep === 15 || angleStep === 30 || angleStep === 45 ? angleStep : 15,
       step: parsed.step === 1 || parsed.step === 5 ? parsed.step : 2,
       includeOutline: Boolean(parsed.includeOutline),
       showLabels: parsed.showLabels !== false,

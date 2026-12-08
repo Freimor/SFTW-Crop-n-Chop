@@ -30,7 +30,7 @@ export async function layoutPdf(parts: Part[], result: NestResult, settings: She
       const part = byId.get(placement.partId);
       if (!part) continue;
       const d = curvesToD(
-        placeCurves(part.curves, placement.rotation, part.baseWidth, part.baseHeight, part.scale, placement.x, placement.y),
+        placeCurves(part.curves, part.baseOuters, placement.rotation, part.baseWidth, part.baseHeight, part.scale, placement.x, placement.y),
       );
       if (!d) continue;
       page.drawSvgPath(d, {

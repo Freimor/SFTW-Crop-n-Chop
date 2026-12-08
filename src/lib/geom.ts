@@ -7,7 +7,7 @@ export type CurveSeg =
   | { t: "C"; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
   | { t: "Z" };
 
-export type Rotation = 0 | 90 | 180 | 270;
+export type Rotation = number;
 
 export type Mat = { a: number; b: number; c: number; d: number; e: number; f: number };
 
@@ -107,25 +107,47 @@ export function ringArea(ring: Ring): number {
   return area / 2;
 }
 
-export function rotatePoint(x: number, y: number, rotation: Rotation, width: number, height: number): Pt {
-  if (rotation === 0) return { x, y };
+export function rotatePoint(x: number, y: number, rotation: number, width: number, height: number): Pt {
+  const turns = ((rotation % 360) + 360) % 360;
+  if (turns === 0) return { x, y };
   const cx = width / 2;
   const cy = height / 2;
   const x1 = x - cx;
   const y1 = y - cy;
   let xr = x1;
   let yr = y1;
-  if (rotation === 90) {
+  if (turns === 90) {
     xr = -y1;
     yr = x1;
-  } else if (rotation === 180) {
+  } else if (turns === 180) {
     xr = -x1;
     yr = -y1;
-  } else {
+  } else if (turns === 270) {
     xr = y1;
     yr = -x1;
+  } else {
+    const rad = (turns * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    xr = x1 * cos - y1 * sin;
+    yr = x1 * sin + y1 * cos;
   }
   return { x: xr + cx, y: yr + cy };
+}
+
+export function rotationFrame(rings: Ring[], rotation: number, width: number, height: number): Pt {
+  if (((rotation % 360) + 360) % 360 === 0) return { x: 0, y: 0 };
+  let minX = Infinity;
+  let minY = Infinity;
+  for (const ring of rings) {
+    for (const point of ring) {
+      const rotated = rotatePoint(point.x, point.y, rotation, width, height);
+      if (rotated.x < minX) minX = rotated.x;
+      if (rotated.y < minY) minY = rotated.y;
+    }
+  }
+  if (!Number.isFinite(minX)) return { x: 0, y: 0 };
+  return { x: minX, y: minY };
 }
 
 export function rotationShift(rotation: Rotation, width: number, height: number): Pt {
@@ -158,13 +180,13 @@ export function mapLocalPoint(
   return { x: rotated.x - shift.x + placeX, y: rotated.y - shift.y + placeY };
 }
 
-export function rotateRings(rings: Ring[], rotation: Rotation, width: number, height: number): { rings: Ring[]; width: number; height: number } {
-  if (rotation === 0) return { rings, width, height };
-  const shift = rotationShift(rotation, width, height);
+export function rotateRings(rings: Ring[], rotation: number, width: number, height: number): { rings: Ring[]; width: number; height: number } {
+  if (((rotation % 360) + 360) % 360 === 0) return { rings, width, height };
+  const frame = rotationFrame(rings, rotation, width, height);
   const turned = rings.map((ring) =>
-    ring.map((p) => {
-      const r = rotatePoint(p.x, p.y, rotation, width, height);
-      return { x: r.x - shift.x, y: r.y - shift.y };
+    ring.map((point) => {
+      const rotated = rotatePoint(point.x, point.y, rotation, width, height);
+      return { x: rotated.x - frame.x, y: rotated.y - frame.y };
     }),
   );
   const bb = boundsOf(turned.flat());
@@ -243,22 +265,31 @@ function num(value: number): string {
 
 export function placeCurves(
   curves: CurveSeg[],
-  rotation: Rotation,
+  rings: Ring[],
+  rotation: number,
   baseWidth: number,
   baseHeight: number,
   scale: number,
   placeX: number,
   placeY: number,
 ): CurveSeg[] {
+  const sw = baseWidth * scale;
+  const sh = baseHeight * scale;
+  const scaled = scale === 1 ? rings : rings.map((ring) => ring.map((point) => ({ x: point.x * scale, y: point.y * scale })));
+  const frame = rotationFrame(scaled, rotation, sw, sh);
+  const mapPoint = (x: number, y: number) => {
+    const rotated = rotatePoint(x * scale, y * scale, rotation, sw, sh);
+    return { x: rotated.x - frame.x + placeX, y: rotated.y - frame.y + placeY };
+  };
   return curves.map((seg) => {
     if (seg.t === "Z") return seg;
     if (seg.t === "C") {
-      const p1 = mapLocalPoint(seg.x1, seg.y1, rotation, baseWidth, baseHeight, scale, placeX, placeY);
-      const p2 = mapLocalPoint(seg.x2, seg.y2, rotation, baseWidth, baseHeight, scale, placeX, placeY);
-      const p = mapLocalPoint(seg.x, seg.y, rotation, baseWidth, baseHeight, scale, placeX, placeY);
+      const p1 = mapPoint(seg.x1, seg.y1);
+      const p2 = mapPoint(seg.x2, seg.y2);
+      const p = mapPoint(seg.x, seg.y);
       return { t: "C", x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, x: p.x, y: p.y };
     }
-    const p = mapLocalPoint(seg.x, seg.y, rotation, baseWidth, baseHeight, scale, placeX, placeY);
+    const p = mapPoint(seg.x, seg.y);
     return { t: seg.t, x: p.x, y: p.y };
   });
 }

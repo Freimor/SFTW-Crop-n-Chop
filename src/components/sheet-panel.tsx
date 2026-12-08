@@ -107,16 +107,55 @@ export function SheetPanel({
 
       <section className="grid gap-3">
         <h2 className="font-heading text-sm">Укладка</h2>
-        <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="allow-rotate" className="text-sm font-normal">
-            Поворот на 90°
-          </Label>
-          <Switch
-            id="allow-rotate"
-            checked={settings.allowRotate}
-            onCheckedChange={(checked) => onChange({ allowRotate: checked })}
-          />
+        <div className="grid gap-1.5">
+          <span className="text-xs text-muted-foreground">Поворот деталей</span>
+          <div className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                ["none", "Нет"],
+                ["quarter", "90°"],
+                ["free", "Любой"],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={settings.rotationMode === mode}
+                onClick={() => onChange({ rotationMode: mode })}
+                className={cn(
+                  "rounded-lg border px-2 py-1.5 text-xs",
+                  settings.rotationMode === mode ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
+        {settings.rotationMode === "free" ? (
+          <div className="grid gap-1.5">
+            <span className="text-xs text-muted-foreground">Шаг угла</span>
+            <div className="grid grid-cols-5 gap-1.5">
+              {[5, 10, 15, 30, 45].map((angle) => (
+                <button
+                  key={angle}
+                  type="button"
+                  aria-pressed={settings.angleStep === angle}
+                  onClick={() => onChange({ angleStep: angle })}
+                  className={cn(
+                    "rounded-lg border px-1 py-1.5 font-mono text-xs",
+                    settings.angleStep === angle ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted",
+                  )}
+                >
+                  {angle}°
+                </button>
+              ))}
+            </div>
+            <p className="text-xs leading-5 text-muted-foreground">
+              Деталь пробует углы с этим шагом. Меньший шаг укладывает плотнее и считает дольше.
+            </p>
+          </div>
+        ) : null}
         <div className="grid gap-1.5">
           <span className="text-xs text-muted-foreground">Шаг сетки</span>
           <div className="grid grid-cols-3 gap-1.5">

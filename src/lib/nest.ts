@@ -1,13 +1,14 @@
 import { rotateRings, type Ring } from "@/lib/geom";
 import { formatMm } from "@/lib/format";
 import {
+  ANGLE_STEPS,
   partSize,
   settingsError,
   usableField,
   type NestResult,
   type Part,
   type Placement,
-  type Rotation,
+  type RotationMode,
   type SheetSettings,
   type SheetStats,
   type Unplaced,
@@ -33,7 +34,7 @@ export type NestControl = {
 };
 
 type Variant = {
-  rotation: Rotation;
+  rotation: number;
   outers: Ring[];
   width: number;
   height: number;
@@ -64,29 +65,35 @@ type Spot = {
   maxBottom: number;
 };
 
-const ROTATIONS: Rotation[] = [0, 90, 180, 270];
+function rotationAngles(part: Part, mode: RotationMode, angleStep: number): number[] {
+  if (mode === "none" || !part.allowRotate) return [0];
+  if (mode === "quarter") {
+    if (!part.rectangular) return [0, 90, 180, 270];
+    const size = partSize(part);
+    return Math.abs(size.width - size.height) < 0.05 ? [0] : [0, 90];
+  }
+  const step = ANGLE_STEPS.includes(angleStep as (typeof ANGLE_STEPS)[number]) ? angleStep : 15;
+  const angles: number[] = [];
+  for (let angle = 0; angle < 360; angle += step) angles.push(angle);
+  return angles;
+}
 
-function prepareVariants(part: Part, allowRotate: boolean, step: number): Variant[] {
+function prepareVariants(part: Part, settings: SheetSettings): Variant[] {
   const scale = part.scale;
   const scaled = part.baseOuters.map((ring) => ring.map((p) => ({ x: p.x * scale, y: p.y * scale })));
   const size = partSize(part);
   const slop = part.slop * scale;
-  let rotations: Rotation[] = [0];
-  if (allowRotate) {
-    if (part.rectangular) rotations = Math.abs(size.width - size.height) < 0.05 ? [0] : [0, 90];
-    else rotations = ROTATIONS;
-  }
-  return rotations.map((rotation) => {
+  return rotationAngles(part, settings.rotationMode, settings.angleStep).map((rotation) => {
     const turned = rotateRings(scaled, rotation, size.width, size.height);
-    const { cols, rows } = maskSize(turned.width, turned.height, step);
+    const { cols, rows } = maskSize(turned.width, turned.height, settings.step);
     return {
       rotation,
       outers: turned.rings,
       width: turned.width,
       height: turned.height,
-      rectangular: part.rectangular,
+      rectangular: part.rectangular && rotation % 90 === 0,
       slop,
-      mask: { cells: rasterize(turned.rings, cols, rows, step), cols, rows },
+      mask: { cells: rasterize(turned.rings, cols, rows, settings.step), cols, rows },
     };
   });
 }
@@ -254,8 +261,7 @@ export async function nestLayout(parts: Part[], settings: SheetSettings, control
 
   for (const job of jobs) {
     if (control?.shouldCancel?.()) throw new NestCancelled();
-    const allowRotate = settings.allowRotate && job.part.allowRotate;
-    const variants = prepareVariants(job.part, allowRotate, settings.step);
+    const variants = prepareVariants(job.part, settings);
     if (!variants.some((variant) => fitsField(variant, field.width, field.height))) {
       remember(job.part, `Больше свободного поля ${formatMm(field.width, 0)}×${formatMm(field.height, 0)} мм.`);
       continue;
