@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Manrope } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-const sans = Manrope({
+const sans = Inter({
   subsets: ["latin", "cyrillic"],
-  variable: "--font-manrope",
+  variable: "--font-inter",
 });
 
-const mono = IBM_Plex_Mono({
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+});
+
+const mono = JetBrains_Mono({
   subsets: ["latin", "cyrillic"],
   weight: ["400", "500"],
   variable: "--font-ibm",
@@ -21,8 +27,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
-      <body className="min-h-full bg-background text-foreground">
+    <html lang="ru" className={`${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
+      <body className="min-h-full text-foreground">
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

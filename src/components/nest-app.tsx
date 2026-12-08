@@ -235,8 +235,8 @@ export function NestApp() {
     >
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-2">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-7 place-items-center rounded-md border border-primary/30 bg-primary/10 font-mono text-[11px] text-primary">Р</span>
-          <p className="font-mono text-sm tracking-[0.18em] uppercase">Раскройка</p>
+          <span className="chamfer-brand grid size-9 place-items-center border border-[#ff6b00] bg-[#2a2a2a] font-mono text-[11px] font-medium text-[#ff6b00]">21</span>
+          <p className="font-heading text-sm font-semibold tracking-[0.22em] uppercase">Раскройка</p>
         </div>
         <label className="min-w-40 flex-1 text-[11px] text-muted-foreground">
           Проект

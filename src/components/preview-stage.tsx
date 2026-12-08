@@ -136,7 +136,7 @@ export function PreviewStage({
   const ruler = Math.max(sheet.width, sheet.height) * 0.011;
 
   return (
-    <div className="flex min-h-[420px] flex-1 flex-col bg-[#e6eaf1]">
+    <div className="flex min-h-[420px] flex-1 flex-col bg-transparent">
       <div className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
         <div className="font-mono text-[11px] text-foreground/80">
           {formatMm(sheet.width, 0)}×{formatMm(sheet.height, 0)} мм
@@ -260,7 +260,7 @@ export function PreviewStage({
                     dominantBaseline="middle"
                     fill="#1c1915"
                     fontSize={Math.min(16, Math.max(4, Math.min(shape.placement.width, shape.placement.height) * 0.2))}
-                    fontFamily="var(--font-manrope), sans-serif"
+                    fontFamily="var(--font-inter), sans-serif"
                     pointerEvents="none"
                   >
                     {shape.part.quantity > 1 ? `${shape.part.name} ${shape.placement.instance}` : shape.part.name}
@@ -272,13 +272,13 @@ export function PreviewStage({
         </svg>
         {parts.length && !result ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-            <p className="rounded-full bg-foreground px-3 py-1.5 text-xs text-background">Нажмите «Разложить», чтобы увидеть раскладку</p>
+            <p className="chamfer-brand bg-[#2a2a2a] px-3 py-1.5 text-xs text-[#f5f5f5]">Нажмите «Разложить», чтобы увидеть раскладку</p>
           </div>
         ) : null}
       </div>
 
       {result && result.sheetCount > 0 ? (
-        <div className="flex gap-2 overflow-x-auto border-t border-black/10 px-3 py-2">
+        <div className="flex gap-2 overflow-x-auto border-t border-border px-3 py-2">
           {result.sheets.map((item) => (
             <button
               key={item.index}
@@ -286,7 +286,7 @@ export function PreviewStage({
               onClick={() => onSheet(item.index)}
               className={cn(
                 "w-28 shrink-0 rounded-lg border bg-card p-1.5 text-left",
-                item.index === activeSheet ? "border-foreground" : "border-transparent",
+                item.index === activeSheet ? "border-[#ff6b00]" : "border-transparent",
               )}
             >
               <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} className="aspect-[3/4] w-full bg-white">
@@ -351,7 +351,7 @@ function Ruler({ width, height, step, font }: { width: number; height: number; s
   for (let y = 0; y <= height + 0.01; y += step) ys.push(Math.min(y, height));
   const tick = font * 0.45;
   return (
-    <g fill="#8b95a5" stroke="#c5ced8" fontSize={font} fontWeight={400} fontFamily="var(--font-ibm), monospace">
+    <g fill="#6e6e6e" stroke="#bdbdbd" fontSize={font} fontWeight={400} fontFamily="var(--font-ibm), ui-monospace, monospace">
       {xs.map((x) => (
         <g key={`rx${x}`}>
           <line x1={x} y1={0} x2={x} y2={-tick} strokeWidth={1} vectorEffect="non-scaling-stroke" />

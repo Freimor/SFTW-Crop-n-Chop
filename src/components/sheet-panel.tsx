@@ -48,11 +48,11 @@ export function SheetPanel({
                 onClick={() => onChange({ width: preset.width, height: preset.height })}
                 className={cn(
                   "flex w-full items-center justify-between gap-3 border-b border-border px-2.5 py-2 text-left text-xs last:border-b-0",
-                  active ? "bg-foreground text-background" : "bg-card hover:bg-muted",
+                  active ? "bg-[#ff6b00] text-white" : "bg-card hover:bg-[#545454]",
                 )}
               >
                 <span>{preset.name}</span>
-                <span className={cn("font-mono text-[11px] font-normal", active ? "text-background/80" : "text-muted-foreground")}>
+                <span className={cn("font-mono text-[11px] font-normal", active ? "text-white/80" : "text-muted-foreground")}>
                   {preset.width}×{preset.height}
                 </span>
               </button>
@@ -107,7 +107,7 @@ export function SheetPanel({
                 onClick={() => onChange(mode === "free" ? { rotationMode: mode, angleStep: 5 } : { rotationMode: mode })}
                 className={cn(
                   "rounded-lg border px-2 py-1.5 text-xs",
-                  settings.rotationMode === mode ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted",
+                  settings.rotationMode === mode ? "border-[#ff6b00] bg-[#ff6b00] text-white" : "border-border bg-card hover:bg-[#545454]",
                 )}
               >
                 {label}
@@ -126,7 +126,7 @@ export function SheetPanel({
                 onClick={() => onChange({ step })}
                 className={cn(
                   "rounded-lg border px-2 py-1.5 font-mono text-xs",
-                  settings.step === step ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted",
+                  settings.step === step ? "border-[#ff6b00] bg-[#ff6b00] text-white" : "border-border bg-card hover:bg-[#545454]",
                 )}
               >
                 {step} мм
