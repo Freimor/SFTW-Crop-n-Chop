@@ -133,10 +133,10 @@ export function PreviewStage({
 
   const grid = gridStep(Math.max(sheet.width, sheet.height));
   const sheetStats = result?.sheets[activeSheet];
-  const ruler = Math.max(sheet.width, sheet.height) * 0.018;
+  const ruler = Math.max(sheet.width, sheet.height) * 0.011;
 
   return (
-    <div className="flex min-h-[420px] flex-1 flex-col bg-[#d7d0c2]">
+    <div className="flex min-h-[420px] flex-1 flex-col bg-[#e6eaf1]">
       <div className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
         <div className="font-mono text-[11px] text-foreground/80">
           {formatMm(sheet.width, 0)}×{formatMm(sheet.height, 0)} мм
@@ -198,7 +198,7 @@ export function PreviewStage({
         {!parts.length ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
             <div className="max-w-sm rounded-xl border border-border bg-card/95 px-5 py-4 text-center shadow-sm">
-              <p className="font-heading text-base">Перетащите SVG сюда</p>
+              <p className="font-mono text-sm tracking-[0.12em] uppercase">Перетащите SVG сюда</p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Каждый файл — деталь или набор контуров. Потом укажите, сколько штук положить на листы.
               </p>
@@ -206,17 +206,17 @@ export function PreviewStage({
           </div>
         ) : null}
         <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} className="h-full w-full" role="img" aria-label="Предпросмотр раскладки">
-          <rect x={0} y={0} width={sheet.width} height={sheet.height} fill="#fbfaf6" stroke="#241f1a" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+          <rect x={0} y={0} width={sheet.width} height={sheet.height} fill="#f8fafc" stroke="#243044" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
           {settings.showGrid
             ? Array.from({ length: Math.floor(sheet.width / grid) }, (_, index) => {
                 const x = (index + 1) * grid;
-                return <line key={`vx${x}`} x1={x} y1={0} x2={x} y2={sheet.height} stroke="#e6dfd2" strokeWidth={1} vectorEffect="non-scaling-stroke" />;
+                return <line key={`vx${x}`} x1={x} y1={0} x2={x} y2={sheet.height} stroke="#e4e9f1" strokeWidth={1} vectorEffect="non-scaling-stroke" />;
               })
             : null}
           {settings.showGrid
             ? Array.from({ length: Math.floor(sheet.height / grid) }, (_, index) => {
                 const y = (index + 1) * grid;
-                return <line key={`hy${y}`} x1={0} y1={y} x2={sheet.width} y2={y} stroke="#e6dfd2" strokeWidth={1} vectorEffect="non-scaling-stroke" />;
+                return <line key={`hy${y}`} x1={0} y1={y} x2={sheet.width} y2={y} stroke="#e4e9f1" strokeWidth={1} vectorEffect="non-scaling-stroke" />;
               })
             : null}
           {settings.showMargin && sheet.margin > 0 ? (
@@ -226,7 +226,7 @@ export function PreviewStage({
               width={Math.max(0, sheet.width - sheet.margin * 2)}
               height={Math.max(0, sheet.height - sheet.margin * 2)}
               fill="none"
-              stroke="#b08968"
+              stroke="#8aa0b8"
               strokeDasharray="5 4"
               strokeWidth={1.2}
               vectorEffect="non-scaling-stroke"
@@ -351,7 +351,7 @@ function Ruler({ width, height, step, font }: { width: number; height: number; s
   for (let y = 0; y <= height + 0.01; y += step) ys.push(Math.min(y, height));
   const tick = font * 0.45;
   return (
-    <g fill="#5c5348" stroke="#5c5348" fontSize={font} fontFamily="var(--font-ibm), monospace">
+    <g fill="#8b95a5" stroke="#c5ced8" fontSize={font} fontWeight={400} fontFamily="var(--font-ibm), monospace">
       {xs.map((x) => (
         <g key={`rx${x}`}>
           <line x1={x} y1={0} x2={x} y2={-tick} strokeWidth={1} vectorEffect="non-scaling-stroke" />

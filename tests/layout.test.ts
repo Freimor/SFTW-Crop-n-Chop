@@ -7,6 +7,9 @@ import { sheetSvg } from "../src/lib/export-svg.ts";
 import { layoutPdf } from "../src/lib/export-pdf.ts";
 import { nestLayout } from "../src/lib/nest.ts";
 import { createPart, partSize, type Part, type Placement, type SheetSettings } from "../src/lib/model.ts";
+import { sheetDxf } from "../src/lib/export-dxf.ts";
+import { sheetExportName } from "../src/lib/filenames.ts";
+import { parseProject, serializeProject } from "../src/lib/project.ts";
 import { importSvgText } from "../src/lib/svg-import.ts";
 import { polygonCurves, rectCurves } from "../src/lib/geom.ts";
 
@@ -277,6 +280,40 @@ test("copies cluster in a corner so the offcut stays intact", async () => {
   assert.ok(boxW <= 70, `ширина блока ${boxW}`);
   assert.ok(boxH <= 70, `высота блока ${boxH}`);
   assertClear([part], result.placements, 0, sheet);
+});
+
+test("sheet files are named with the project, moscow time and sheet number", () => {
+  const date = new Date("2026-12-08T14:56:00Z");
+  assert.equal(sheetExportName("Мой проект", 0, "dxf", date), "Мой_проект_2026-12-08_17-56_01.dxf");
+  assert.equal(sheetExportName("Мой проект", 2, "pdf", date), "Мой_проект_2026-12-08_17-56_03.pdf");
+});
+
+test("dxf export is a single sheet in millimeters", async () => {
+  const part = rectPart("планка", 30, 10, 1);
+  const sheet = settings({ width: 80, height: 50, margin: 0 });
+  const result = await nestLayout([part], sheet);
+  const dxf = sheetDxf([part], result, sheet, 0);
+  assert.match(dxf, /\$INSUNITS/);
+  assert.match(dxf, /\n70\n4\n/);
+  assert.equal((dxf.match(/LWPOLYLINE/g) ?? []).length, 1);
+});
+
+test("a saved project opens with its parts", () => {
+  const part = rectPart("кронштейн", 12, 8);
+  const project = parseProject(
+    serializeProject({
+      version: 1,
+      name: "Лаба",
+      unitMode: "mm",
+      split: "groups",
+      settings: settings(),
+      parts: [part],
+      result: null,
+    }),
+  );
+  assert.equal(project.name, "Лаба");
+  assert.equal(project.parts[0]?.name, "кронштейн");
+  assert.equal(project.parts[0]?.baseWidth, part.baseWidth);
 });
 
 test("demo set nests without overlaps", async () => {

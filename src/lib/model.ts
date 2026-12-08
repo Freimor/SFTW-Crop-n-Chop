@@ -45,8 +45,6 @@ export type Part = {
 
 export type RotationMode = "none" | "quarter" | "free";
 
-export const ANGLE_STEPS = [5, 10, 15, 30, 45] as const;
-
 export type SheetSettings = {
   width: number;
   height: number;
@@ -67,7 +65,7 @@ export const DEFAULT_SETTINGS: SheetSettings = {
   margin: 10,
   gap: 5,
   rotationMode: "quarter",
-  angleStep: 15,
+  angleStep: 5,
   step: 2,
   includeOutline: false,
   showLabels: true,
@@ -118,6 +116,9 @@ export type SheetPreset = {
 };
 
 export const SHEET_PRESETS: SheetPreset[] = [
+  { id: "h2d-cut", name: "Bambu H2D Cutting", width: 300, height: 285 },
+  { id: "h2d-laser-10", name: "Bambu H2D Laser 10 Вт", width: 310, height: 270 },
+  { id: "h2d-laser-40", name: "Bambu H2D Laser 40 Вт", width: 310, height: 250 },
   { id: "ply-1220", name: "Фанера 1220×2440", width: 1220, height: 2440 },
   { id: "ply-1525", name: "Фанера 1525×1525", width: 1525, height: 1525 },
   { id: "ply-1500", name: "Фанера 1500×3000", width: 1500, height: 3000 },

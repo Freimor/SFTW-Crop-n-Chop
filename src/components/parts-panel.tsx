@@ -22,9 +22,9 @@ const UNITS: Array<{ id: UnitMode; label: string }> = [
 ];
 
 const SPLITS: Array<{ id: SplitMode; label: string }> = [
-  { id: "auto", label: "Сохранять группы" },
-  { id: "file", label: "Весь файл — одна деталь" },
-  { id: "shapes", label: "Каждый контур" },
+  { id: "groups", label: "Каждая фигура в своей группе" },
+  { id: "file", label: "Все фигуры в одной группе" },
+  { id: "shapes", label: "Все элементы разгруппированы" },
 ];
 
 export function PartsPanel({
@@ -37,7 +37,6 @@ export function PartsPanel({
   onUnitMode,
   onSplit,
   onUpload,
-  onDemo,
   onClear,
   onHover,
   onRename,
@@ -55,7 +54,6 @@ export function PartsPanel({
   onUnitMode: (mode: UnitMode) => void;
   onSplit: (mode: SplitMode) => void;
   onUpload: () => void;
-  onDemo: () => void;
   onClear: () => void;
   onHover: (id: string | null) => void;
   onRename: (id: string, name: string) => void;
@@ -70,11 +68,11 @@ export function PartsPanel({
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-heading text-sm">Детали</h2>
+          <h2 className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Детали</h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
             {parts.length
               ? `${parts.length} ${plural(parts.length, "тип", "типа", "типов")} · ${total} ${plural(total, "штука", "штуки", "штук")}`
-              : "Загрузите SVG или откройте демо-набор."}
+              : "Загрузите SVG."}
           </p>
         </div>
         {parts.length ? (
@@ -84,14 +82,9 @@ export function PartsPanel({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Button type="button" onClick={onUpload}>
-          Загрузить SVG
-        </Button>
-        <Button type="button" variant="outline" onClick={onDemo}>
-          Демо-набор
-        </Button>
-      </div>
+      <Button type="button" onClick={onUpload}>
+        Загрузить SVG
+      </Button>
 
       <div className="grid gap-2">
         <label className="grid gap-1.5 text-xs text-muted-foreground">
@@ -109,7 +102,7 @@ export function PartsPanel({
           </select>
         </label>
         <label className="grid gap-1.5 text-xs text-muted-foreground">
-          Как делить файл
+          Способ группировки векторов
           <select
             value={split}
             onChange={(event) => onSplit(event.target.value as SplitMode)}
@@ -122,9 +115,6 @@ export function PartsPanel({
             ))}
           </select>
         </label>
-        <p className="text-xs leading-5 text-muted-foreground">
-          Фигуры внутри группы остаются одной деталью. «Каждый контур» разбирает группы. Настройка действует на следующие файлы.
-        </p>
       </div>
 
       {note ? <p className="rounded-lg bg-muted px-3 py-2 text-xs leading-5">{note}</p> : null}

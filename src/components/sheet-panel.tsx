@@ -5,22 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { MmField } from "@/components/mm-field";
-import { formatMm, formatPercent, plural } from "@/lib/format";
-import {
-  SHEET_PRESETS,
-  usableField,
-  type NestResult,
-  type Part,
-  type SheetSettings,
-} from "@/lib/model";
-import type { NestProgress } from "@/lib/nest";
+import { SHEET_PRESETS, type NestResult, type Part, type SheetSettings } from "@/lib/model";
 import { cn } from "@/lib/utils";
 
 export function SheetPanel({
   settings,
   onChange,
   busy,
-  progress,
   disabledReason,
   alert,
   stale,
@@ -31,7 +22,6 @@ export function SheetPanel({
   settings: SheetSettings;
   onChange: (patch: Partial<SheetSettings>) => void;
   busy: boolean;
-  progress: NestProgress | null;
   disabledReason: string | null;
   alert: string | null;
   stale: boolean;
@@ -39,7 +29,6 @@ export function SheetPanel({
   result: NestResult | null;
   parts: Part[];
 }) {
-  const field = usableField(settings);
   const activePreset = SHEET_PRESETS.find(
     (preset) => preset.width === settings.width && preset.height === settings.height,
   );
@@ -47,11 +36,8 @@ export function SheetPanel({
   return (
     <div className="flex flex-col gap-6 p-4">
       <section className="grid gap-3">
-        <div>
-          <h2 className="font-heading text-sm">Лист</h2>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Размер заготовки в миллиметрах.</p>
-        </div>
-        <div className="grid grid-cols-2 gap-1.5">
+        <h2 className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Заготовка</h2>
+        <div className="max-h-40 overflow-y-auto rounded-md border border-border">
           {SHEET_PRESETS.map((preset) => {
             const active = activePreset?.id === preset.id;
             return (
@@ -61,11 +47,14 @@ export function SheetPanel({
                 aria-pressed={active}
                 onClick={() => onChange({ width: preset.width, height: preset.height })}
                 className={cn(
-                  "rounded-lg border px-2 py-1.5 text-left text-xs leading-4 transition-colors",
-                  active ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted",
+                  "flex w-full items-center justify-between gap-3 border-b border-border px-2.5 py-2 text-left text-xs last:border-b-0",
+                  active ? "bg-foreground text-background" : "bg-card hover:bg-muted",
                 )}
               >
-                {preset.name}
+                <span>{preset.name}</span>
+                <span className={cn("font-mono text-[11px] font-normal", active ? "text-background/80" : "text-muted-foreground")}>
+                  {preset.width}×{preset.height}
+                </span>
               </button>
             );
           })}
@@ -84,13 +73,10 @@ export function SheetPanel({
           </Button>
           <MmField id="sheet-height" label="Высота" value={settings.height} min={1} onCommit={(height) => onChange({ height })} />
         </div>
-        <p className="font-mono text-[11px] text-muted-foreground">
-          Поле под детали {formatMm(field.width, 0)}×{formatMm(field.height, 0)} мм
-        </p>
       </section>
 
       <section className="grid gap-3">
-        <h2 className="font-heading text-sm">Отступы</h2>
+        <h2 className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Отступы</h2>
         <div className="grid grid-cols-2 gap-2">
           <MmField
             id="sheet-margin"
@@ -100,13 +86,10 @@ export function SheetPanel({
           />
           <MmField id="sheet-gap" label="Между деталями" value={settings.gap} onCommit={(gap) => onChange({ gap })} />
         </div>
-        <p className="text-xs leading-5 text-muted-foreground">
-          Зазор — минимальная дистанция между контурами. Если станок ведёт рез по линии, заложите в него ширину реза.
-        </p>
       </section>
 
       <section className="grid gap-3">
-        <h2 className="font-heading text-sm">Укладка</h2>
+        <h2 className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Укладка</h2>
         <div className="grid gap-1.5">
           <span className="text-xs text-muted-foreground">Поворот деталей</span>
           <div className="grid grid-cols-3 gap-1.5">
@@ -121,7 +104,7 @@ export function SheetPanel({
                 key={mode}
                 type="button"
                 aria-pressed={settings.rotationMode === mode}
-                onClick={() => onChange({ rotationMode: mode })}
+                onClick={() => onChange(mode === "free" ? { rotationMode: mode, angleStep: 5 } : { rotationMode: mode })}
                 className={cn(
                   "rounded-lg border px-2 py-1.5 text-xs",
                   settings.rotationMode === mode ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted",
@@ -132,30 +115,6 @@ export function SheetPanel({
             ))}
           </div>
         </div>
-        {settings.rotationMode === "free" ? (
-          <div className="grid gap-1.5">
-            <span className="text-xs text-muted-foreground">Шаг угла</span>
-            <div className="grid grid-cols-5 gap-1.5">
-              {[5, 10, 15, 30, 45].map((angle) => (
-                <button
-                  key={angle}
-                  type="button"
-                  aria-pressed={settings.angleStep === angle}
-                  onClick={() => onChange({ angleStep: angle })}
-                  className={cn(
-                    "rounded-lg border px-1 py-1.5 font-mono text-xs",
-                    settings.angleStep === angle ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted",
-                  )}
-                >
-                  {angle}°
-                </button>
-              ))}
-            </div>
-            <p className="text-xs leading-5 text-muted-foreground">
-              Деталь пробует углы с этим шагом. Меньший шаг укладывает плотнее и считает дольше.
-            </p>
-          </div>
-        ) : null}
         <div className="grid gap-1.5">
           <span className="text-xs text-muted-foreground">Шаг сетки</span>
           <div className="grid grid-cols-3 gap-1.5">
@@ -174,9 +133,6 @@ export function SheetPanel({
               </button>
             ))}
           </div>
-          <p className="text-xs leading-5 text-muted-foreground">
-            Детали собираются в угол, чтобы остаток листа остался одним куском. Зазор не меньше заданного, но может вырасти на величину шага.
-          </p>
         </div>
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="sheet-outline" className="text-sm font-normal">
@@ -201,46 +157,23 @@ export function SheetPanel({
       </section>
 
       <div className="sticky bottom-0 grid gap-2 border-t border-border bg-background/95 py-3 backdrop-blur-sm">
-        {result ? (
-          <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs leading-5">
-            <p>
-              {result.sheetCount} {plural(result.sheetCount, "лист", "листа", "листов")} · заполнение{" "}
-              {formatPercent(result.utilization)}
-            </p>
-            {result.unplaced.length ? (
-              <p className="text-destructive">
-                Не поместились:{" "}
-                {result.unplaced
-                  .map((item) => {
-                    const part = parts.find((candidate) => candidate.id === item.partId);
-                    return `${part?.name ?? "деталь"} ×${item.count}`;
-                  })
-                  .join(", ")}
-              </p>
-            ) : (
-              <p className="text-muted-foreground">Все детали на листах. Проверьте чертёж и скачайте файл.</p>
-            )}
-          </div>
+        {result?.unplaced.length ? (
+          <p className="text-xs leading-5 text-destructive">
+            Не поместились:{" "}
+            {result.unplaced
+              .map((item) => {
+                const part = parts.find((candidate) => candidate.id === item.partId);
+                return `${part?.name ?? "деталь"} ×${item.count}`;
+              })
+              .join(", ")}
+          </p>
         ) : null}
         <Button type="button" size="lg" className="w-full" disabled={busy || Boolean(disabledReason)} onClick={onNest}>
           {busy ? "Раскладываю…" : "Разложить"}
         </Button>
         {disabledReason ? <p className="text-xs leading-5 text-destructive">{disabledReason}</p> : null}
         {!disabledReason && alert ? <p className="text-xs leading-5 text-destructive">{alert}</p> : null}
-        {stale ? <p className="text-xs leading-5 text-muted-foreground">Чертёж устарел. Разложите ещё раз, прежде чем скачивать файл.</p> : null}
-        {busy && progress ? (
-          <div className="grid gap-1">
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full bg-primary transition-[width]"
-                style={{ width: `${progress.total ? (progress.placed / progress.total) * 100 : 0}%` }}
-              />
-            </div>
-            <p className="font-mono text-[11px] text-muted-foreground">
-              Лист {progress.sheet} · {progress.placed} из {progress.total}
-            </p>
-          </div>
-        ) : null}
+        {stale ? <p className="text-xs leading-5 text-muted-foreground">Чертёж устарел. Разложите ещё раз перед экспортом.</p> : null}
       </div>
     </div>
   );

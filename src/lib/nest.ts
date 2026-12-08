@@ -1,7 +1,6 @@
 import { rotateRings, type Ring } from "@/lib/geom";
 import { formatMm } from "@/lib/format";
 import {
-  ANGLE_STEPS,
   partSize,
   settingsError,
   usableField,
@@ -65,16 +64,15 @@ type Spot = {
   maxBottom: number;
 };
 
-function rotationAngles(part: Part, mode: RotationMode, angleStep: number): number[] {
+function rotationAngles(part: Part, mode: RotationMode): number[] {
   if (mode === "none" || !part.allowRotate) return [0];
   if (mode === "quarter") {
     if (!part.rectangular) return [0, 90, 180, 270];
     const size = partSize(part);
     return Math.abs(size.width - size.height) < 0.05 ? [0] : [0, 90];
   }
-  const step = ANGLE_STEPS.includes(angleStep as (typeof ANGLE_STEPS)[number]) ? angleStep : 15;
   const angles: number[] = [];
-  for (let angle = 0; angle < 360; angle += step) angles.push(angle);
+  for (let angle = 0; angle < 360; angle += 5) angles.push(angle);
   return angles;
 }
 
@@ -83,7 +81,7 @@ function prepareVariants(part: Part, settings: SheetSettings): Variant[] {
   const scaled = part.baseOuters.map((ring) => ring.map((p) => ({ x: p.x * scale, y: p.y * scale })));
   const size = partSize(part);
   const slop = part.slop * scale;
-  return rotationAngles(part, settings.rotationMode, settings.angleStep).map((rotation) => {
+  return rotationAngles(part, settings.rotationMode).map((rotation) => {
     const turned = rotateRings(scaled, rotation, size.width, size.height);
     const { cols, rows } = maskSize(turned.width, turned.height, settings.step);
     return {

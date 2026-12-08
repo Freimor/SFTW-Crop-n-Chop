@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileArchive, FileImage, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PartsPanel } from "@/components/parts-panel";
 import { PreviewStage } from "@/components/preview-stage";
 import { SheetPanel } from "@/components/sheet-panel";
-import { downloadAllSvg, downloadPdf, downloadSheetSvg } from "@/lib/download";
-import { demoParts } from "@/lib/demo";
-import { formatPercent, plural } from "@/lib/format";
+import { downloadProject, downloadSheets, type ExportFormat } from "@/lib/download";
+import { formatMm, plural } from "@/lib/format";
 import {
   DEFAULT_SETTINGS,
   layoutSignature,
   settingsError,
+  usableField,
   withWidth,
   type NestResult,
   type Part,
@@ -21,6 +20,7 @@ import {
   type UnitMode,
 } from "@/lib/model";
 import { NestCancelled, nestLayout, type NestProgress } from "@/lib/nest";
+import { parseProject } from "@/lib/project";
 import { importSvgText } from "@/lib/svg-import";
 
 const STORAGE_KEY = "kroy.settings";
@@ -36,7 +36,6 @@ function loadSettings(): SheetSettings {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<SheetSettings> & { allowRotate?: boolean };
-    const angleStep = Number(parsed.angleStep);
     const next: SheetSettings = {
       ...DEFAULT_SETTINGS,
       width: Number(parsed.width) || DEFAULT_SETTINGS.width,
@@ -49,7 +48,7 @@ function loadSettings(): SheetSettings {
           : parsed.allowRotate === false
             ? "none"
             : "quarter",
-      angleStep: angleStep === 5 || angleStep === 10 || angleStep === 15 || angleStep === 30 || angleStep === 45 ? angleStep : 15,
+      angleStep: 5,
       step: parsed.step === 1 || parsed.step === 5 ? parsed.step : 2,
       includeOutline: Boolean(parsed.includeOutline),
       showLabels: parsed.showLabels !== false,
@@ -68,8 +67,9 @@ export function NestApp() {
   const [settings, setSettings] = useState<SheetSettings>(DEFAULT_SETTINGS);
   const [ready, setReady] = useState(false);
   const [parts, setParts] = useState<Part[]>([]);
+  const [projectName, setProjectName] = useState("Раскройка");
   const [unitMode, setUnitMode] = useState<UnitMode>("auto");
-  const [split, setSplit] = useState<SplitMode>("auto");
+  const [split, setSplit] = useState<SplitMode>("groups");
   const [note, setNote] = useState("");
   const [warnings, setWarnings] = useState<string[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -80,7 +80,9 @@ export function NestApp() {
   const [frozen, setFrozen] = useState<Frozen | null>(null);
   const [activeSheet, setActiveSheet] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const projectRef = useRef<HTMLInputElement>(null);
   const run = useRef(0);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     const stored = loadSettings();
@@ -95,6 +97,13 @@ export function NestApp() {
     if (!ready) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   }, [ready, settings]);
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    const close = () => setExportOpen(false);
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [exportOpen]);
 
   const signature = useMemo(() => layoutSignature(parts, settings), [parts, settings]);
   const stale = Boolean(frozen && frozen.signature !== signature);
@@ -160,6 +169,47 @@ export function NestApp() {
   const exportSettings = frozen
     ? { ...frozen.settings, includeOutline: settings.includeOutline }
     : settings;
+  const field = usableField(settings);
+  const sheetCount = frozen?.result.sheetCount ?? 0;
+  const progressValue = busy && progress?.total ? Math.round((progress.placed / progress.total) * 100) : fresh ? 100 : 0;
+
+  function saveProject() {
+    downloadProject({
+      version: 1,
+      name: projectName,
+      unitMode,
+      split,
+      settings,
+      parts,
+      result: frozen && !stale ? frozen.result : null,
+    });
+  }
+
+  async function openProject(file: File) {
+    try {
+      const project = parseProject(await file.text());
+      setProjectName(project.name || "Раскройка");
+      setUnitMode(project.unitMode);
+      setSplit(project.split === "auto" ? "groups" : project.split);
+      setSettings({ ...DEFAULT_SETTINGS, ...project.settings, angleStep: 5 });
+      setParts(project.parts);
+      setWarnings([]);
+      setNote("");
+      setFailure(null);
+      if (project.result && project.result.placements) {
+        setFrozen({
+          result: project.result,
+          settings: { ...DEFAULT_SETTINGS, ...project.settings, angleStep: 5 },
+          signature: layoutSignature(project.parts, { ...DEFAULT_SETTINGS, ...project.settings, angleStep: 5 }),
+        });
+        setActiveSheet(0);
+      } else {
+        setFrozen(null);
+      }
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : "Не удалось открыть проект.");
+    }
+  }
 
   return (
     <div
@@ -176,36 +226,79 @@ export function NestApp() {
       onDrop={(event) => {
         event.preventDefault();
         setDragging(false);
-        if (event.dataTransfer.files.length) void ingest(event.dataTransfer.files);
+        const files = [...event.dataTransfer.files];
+        const project = files.find((file) => file.name.toLowerCase().endsWith(".json"));
+        const svgs = files.filter((file) => file.name.toLowerCase().endsWith(".svg") || file.type === "image/svg+xml");
+        if (project) void openProject(project);
+        if (svgs.length) void ingest(svgs);
       }}
     >
-      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-2.5">
+      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-2">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-sm font-heading text-primary-foreground">К</span>
-          <div>
-            <p className="font-heading text-base leading-none">Крой</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Раскладка на листах</p>
+          <span className="grid size-7 place-items-center rounded-md border border-primary/30 bg-primary/10 font-mono text-[11px] text-primary">Р</span>
+          <p className="font-mono text-sm tracking-[0.18em] uppercase">Раскройка</p>
+        </div>
+        <label className="min-w-40 flex-1 text-[11px] text-muted-foreground">
+          Проект
+          <input
+            value={projectName}
+            aria-label="Имя проекта"
+            onChange={(event) => setProjectName(event.target.value)}
+            className="mt-1 h-8 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground"
+          />
+        </label>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => projectRef.current?.click()}>
+            Открыть
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={saveProject}>
+            Сохранить
+          </Button>
+          <div className="relative" onPointerDown={(event) => event.stopPropagation()}>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!fresh || !frozen}
+              title={fresh ? "Один файл на лист" : "Сначала разложите детали"}
+              onClick={() => setExportOpen((open) => !open)}
+            >
+              Экспорт
+            </Button>
+            {exportOpen && fresh && frozen ? (
+              <div className="absolute right-0 z-20 mt-1 w-36 overflow-hidden rounded-md border border-border bg-card shadow-sm">
+                {(["svg", "pdf", "dxf"] as ExportFormat[]).map((format) => (
+                  <button
+                    key={format}
+                    type="button"
+                    className="block w-full px-3 py-2 text-left font-mono text-xs tracking-wide uppercase hover:bg-muted"
+                    onClick={() => {
+                      setExportOpen(false);
+                      void downloadSheets(format, projectName, parts, frozen.result, exportSettings);
+                    }}
+                  >
+                    {format}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
-        <p className="font-mono text-[11px] text-muted-foreground">
-          {total} {plural(total, "деталь", "детали", "деталей")}
-          {fresh && frozen ? ` · ${frozen.result.sheetCount} ${plural(frozen.result.sheetCount, "лист", "листа", "листов")} · ${formatPercent(frozen.result.utilization)}` : ""}
-        </p>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={!fresh || !frozen} title={fresh ? "SVG текущего листа" : "Сначала разложите детали"} onClick={() => frozen && downloadSheetSvg(parts, frozen.result, exportSettings, activeSheet)}>
-            <FileImage />
-            SVG листа
-          </Button>
-          <Button type="button" variant="outline" size="sm" disabled={!fresh || !frozen} title={fresh ? "Архив SVG, по файлу на лист" : "Сначала разложите детали"} onClick={() => frozen && void downloadAllSvg(parts, frozen.result, exportSettings)}>
-            <FileArchive />
-            Все SVG
-          </Button>
-          <Button type="button" size="sm" disabled={!fresh || !frozen} title={fresh ? "PDF со всеми листами" : "Сначала разложите детали"} onClick={() => frozen && void downloadPdf(parts, frozen.result, exportSettings)}>
-            <FileText />
-            PDF
-          </Button>
-        </div>
       </header>
+      <div className="shrink-0 border-b border-border bg-card/70 px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] font-normal text-muted-foreground">
+          <span>
+            {sheetCount} {plural(sheetCount, "лист", "листа", "листов")}
+            {busy && progress ? ` · ${progress.placed} из ${progress.total}` : ""}
+          </span>
+          <span>
+            Рабочая зона {formatMm(field.width, 0)}×{formatMm(field.height, 0)} мм · {total}{" "}
+            {plural(total, "деталь", "детали", "деталей")}
+          </span>
+        </div>
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
+          <div className="h-full bg-primary transition-[width]" style={{ width: `${progressValue}%` }} />
+        </div>
+      </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <aside className="order-2 border-border lg:order-1 lg:w-[320px] lg:shrink-0 lg:overflow-y-auto lg:border-r">
@@ -213,7 +306,6 @@ export function NestApp() {
             settings={settings}
             onChange={(patch) => setSettings((current) => ({ ...current, ...patch }))}
             busy={busy}
-            progress={progress}
             disabledReason={problem}
             alert={failure}
             stale={stale}
@@ -247,18 +339,6 @@ export function NestApp() {
             onUnitMode={setUnitMode}
             onSplit={setSplit}
             onUpload={() => fileRef.current?.click()}
-            onDemo={() => {
-              setParts((current) => {
-                const ids = new Set(current.map((part) => part.id));
-                const freshParts = demoParts().filter((part) => !ids.has(part.id));
-                if (!freshParts.length) {
-                  setNote("Демо-набор уже в списке.");
-                  return current;
-                }
-                setNote("Демо-детали в миллиметрах. Нажмите «Разложить».");
-                return [...current, ...freshParts];
-              });
-            }}
             onClear={() => {
               setParts([]);
               setFrozen(null);
@@ -288,6 +368,17 @@ export function NestApp() {
         className="hidden"
         onChange={(event) => {
           if (event.target.files?.length) void ingest(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      <input
+        ref={projectRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void openProject(file);
           event.target.value = "";
         }}
       />

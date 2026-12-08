@@ -4,16 +4,24 @@ import type { NestResult, Part, SheetSettings } from "@/lib/model";
 
 const MM = 72 / 25.4;
 
-export async function layoutPdf(parts: Part[], result: NestResult, settings: SheetSettings): Promise<Uint8Array> {
+export async function layoutPdf(
+  parts: Part[],
+  result: NestResult,
+  settings: SheetSettings,
+  sheetIndex?: number,
+): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle("Крой");
+  doc.setTitle("Раскройка");
   doc.setSubject(`${settings.width}×${settings.height} мм`);
   const byId = new Map(parts.map((part) => [part.id, part]));
   const pageWidth = settings.width * MM;
   const pageHeight = settings.height * MM;
-  const sheetCount = Math.max(result.sheetCount, 1);
+  const sheets =
+    sheetIndex === undefined
+      ? Array.from({ length: Math.max(result.sheetCount, 1) }, (_, index) => index)
+      : [sheetIndex];
 
-  for (let sheet = 0; sheet < sheetCount; sheet++) {
+  for (const sheet of sheets) {
     const page = doc.addPage([pageWidth, pageHeight]);
     if (settings.includeOutline) {
       page.drawRectangle({
