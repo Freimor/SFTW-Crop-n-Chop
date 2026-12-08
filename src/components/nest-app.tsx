@@ -67,7 +67,7 @@ export function NestApp() {
   const [settings, setSettings] = useState<SheetSettings>(DEFAULT_SETTINGS);
   const [ready, setReady] = useState(false);
   const [parts, setParts] = useState<Part[]>([]);
-  const [projectName, setProjectName] = useState("Раскройка");
+  const [projectName, setProjectName] = useState("Crop 'n' Chop");
   const [unitMode, setUnitMode] = useState<UnitMode>("auto");
   const [split, setSplit] = useState<SplitMode>("groups");
   const [note, setNote] = useState("");
@@ -189,7 +189,7 @@ export function NestApp() {
   async function openProject(file: File) {
     try {
       const project = parseProject(await file.text());
-      setProjectName(project.name || "Раскройка");
+      setProjectName(project.name || "Crop 'n' Chop");
       setUnitMode(project.unitMode);
       setSplit(project.split === "auto" ? "groups" : project.split);
       setSettings({ ...DEFAULT_SETTINGS, ...project.settings, angleStep: 5 });
@@ -236,8 +236,8 @@ export function NestApp() {
     >
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-2">
         <div className="flex items-center gap-2.5">
-          <span className="chamfer-brand grid size-9 place-items-center border border-[#ff6b00] bg-[#2a2a2a] font-mono text-[11px] font-medium text-[#ff6b00]">21</span>
-          <p className="font-heading text-sm font-semibold tracking-[0.22em] uppercase">Раскройка</p>
+          <img src="/logo.svg" alt="" className="h-9 w-auto" />
+          <p className="font-heading text-sm font-semibold tracking-wide">Crop 'n' Chop</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] tracking-[0.12em] text-muted-foreground uppercase">Проект</span>

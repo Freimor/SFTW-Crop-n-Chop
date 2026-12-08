@@ -5,7 +5,7 @@ export function sanitizeProjectName(name: string): string {
     .replace(/\s+/g, "_")
     .replace(/_+/g, "_")
     .replace(/^_|_$/g, "");
-  return cleaned.slice(0, 80) || "Раскройка";
+  return cleaned.slice(0, 80) || "Crop-n-Chop";
 }
 
 export function moscowStamp(date = new Date()): string {

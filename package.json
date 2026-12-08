@@ -1,14 +1,40 @@
 {
-  "name": "kroy",
+  "name": "crop-n-chop",
   "version": "0.1.0",
   "private": true,
   "description": "Раскладка векторных деталей на листах для резки",
+  "author": "Ricky",
+  "main": "desktop/main.cjs",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3847",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3847",
+    "desktop": "electron desktop/main.cjs",
+    "dist:win": "next build && node scripts/prepare-standalone.mjs && electron-builder --win --x64",
     "lint": "eslint",
     "test": "tsx --test tests/layout.test.ts"
+  },
+  "build": {
+    "appId": "lab21.cropnchop",
+    "productName": "Crop 'n' Chop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "standalone"
+      }
+    ],
+    "win": {
+      "target": [
+        "zip"
+      ],
+      "icon": "desktop/icon.ico"
+    }
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -29,6 +55,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "linkedom": "^0.18.15",

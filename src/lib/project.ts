@@ -23,7 +23,7 @@ export function parseProject(text: string): ProjectFile {
   } catch {
     throw new Error("Файл проекта повреждён.");
   }
-  if (!isProject(data)) throw new Error("Это не файл проекта Раскройки.");
+  if (!isProject(data)) throw new Error("Это не файл проекта Crop 'n' Chop.");
   return data;
 }
 

@@ -11,7 +11,7 @@ export async function layoutPdf(
   sheetIndex?: number,
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle("Раскройка");
+  doc.setTitle("Crop 'n' Chop");
   doc.setSubject(`${settings.width}×${settings.height} мм`);
   const byId = new Map(parts.map((part) => [part.id, part]));
   const pageWidth = settings.width * MM;

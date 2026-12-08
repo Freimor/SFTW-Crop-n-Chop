@@ -9,7 +9,7 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Раскройка",
+  title: "Crop 'n' Chop",
   description: "Раскладка векторных деталей на заготовках. Предпросмотр и экспорт SVG, PDF и DXF.",
 };
 

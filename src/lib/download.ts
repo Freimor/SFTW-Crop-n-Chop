@@ -58,5 +58,5 @@ export async function downloadSheets(
 
 export function downloadProject(project: ProjectFile) {
   const blob = new Blob([serializeProject(project)], { type: "application/json" });
-  downloadBlob(blob, `${sanitizeProjectName(project.name)}.raskroy.json`);
+  downloadBlob(blob, `${sanitizeProjectName(project.name)}.crop.json`);
 }
