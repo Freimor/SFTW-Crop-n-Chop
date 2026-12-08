@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220mm" height="160mm" viewBox="0 0 220 160">
+  <g id="ugolok">
+    <path d="M10 10 H150 V46 H46 V150 H10 Z"/>
+  </g>
+  <g id="shayba" transform="translate(184 48)">
+    <circle r="28"/>
+    <circle r="8"/>
+  </g>
+  <rect id="planka" x="120" y="100" width="90" height="22"/>
+</svg>
