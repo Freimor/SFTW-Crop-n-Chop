@@ -303,7 +303,7 @@ export function NestApp() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-        <aside className="order-2 border-border lg:order-1 lg:w-[320px] lg:shrink-0 lg:overflow-y-auto lg:border-r">
+        <aside className="order-2 flex min-h-0 flex-col border-border lg:order-1 lg:w-[320px] lg:shrink-0 lg:overflow-hidden lg:border-r">
           <SheetPanel
             settings={settings}
             onChange={(patch) => setSettings((current) => ({ ...current, ...patch }))}
@@ -314,6 +314,9 @@ export function NestApp() {
             onNest={() => void layOut()}
             result={frozen?.result ?? null}
             parts={parts}
+            layoutSettings={frozen?.settings ?? null}
+            activeSheet={Math.min(activeSheet, Math.max(0, (frozen?.result.sheetCount ?? 1) - 1))}
+            onSheet={setActiveSheet}
           />
         </aside>
         <main className="order-1 flex min-h-[70vh] flex-col lg:order-2 lg:min-h-0 lg:flex-1">
@@ -326,7 +329,6 @@ export function NestApp() {
             activeSheet={Math.min(activeSheet, Math.max(0, (frozen?.result.sheetCount ?? 1) - 1))}
             hoveredId={hoveredId}
             dragging={dragging}
-            onSheet={setActiveSheet}
             onHover={setHoveredId}
           />
         </main>

@@ -175,9 +175,22 @@ function elementName(el: Element, fallback: string): string {
   const inkscape = el.getAttribute("inkscape:label") || el.getAttributeNS("http://www.inkscape.org/namespaces/inkscape", "label");
   const raw = inkscape || el.getAttribute("data-name") || el.getAttribute("aria-label") || el.getAttribute("id");
   if (!raw) return fallback;
-  const name = decodeURIComponentSafe(raw).replace(/[_]+/g, " ").trim();
-  if (!name || /^layer\s*\d*$/i.test(name) || name === "svg") return fallback;
+  const name = decodeURIComponentSafe(decodeXmlName(raw)).replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+  if (isGenericName(name)) return fallback;
   return name.slice(0, 80);
+}
+
+function decodeXmlName(value: string): string {
+  return value.replace(/_x([0-9A-Fa-f]{4})_/g, (_, hex: string) => {
+    const code = Number.parseInt(hex, 16);
+    if (!code || code > 0x10ffff) return "";
+    return String.fromCodePoint(code);
+  });
+}
+
+function isGenericName(name: string): boolean {
+  if (!name || name === "svg") return true;
+  return /^(layer|слой|g|path|rect|circle|group|shape)(\s+\d+)?$/i.test(name);
 }
 
 function decodeURIComponentSafe(value: string): string {
@@ -190,7 +203,7 @@ function decodeURIComponentSafe(value: string): string {
 
 function fileStem(fileName: string): string {
   const base = fileName.replace(/^.*[\\/]/, "").replace(/\.svg$/i, "").trim();
-  return base.replace(/[_-]+/g, " ") || "Деталь";
+  return base.slice(0, 80) || "Деталь";
 }
 
 function shapeCurves(el: Element): CurveSeg[] {

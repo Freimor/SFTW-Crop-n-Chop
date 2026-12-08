@@ -225,6 +225,13 @@ test("svg units, grouping and transforms", () => {
   );
   assert.equal(grouped.parts.length, 1);
   assert.equal(grouped.parts[0].name, "блок");
+
+  const illustrator = importSvgText(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="Layer_x0020_1"><rect width="10" height="10"/></g></svg>`,
+    "Буква А.svg",
+    { unitMode: "mm", split: "groups" },
+  );
+  assert.equal(illustrator.parts[0].name, "Буква А");
   assert.ok(Math.abs(grouped.parts[0].baseWidth - 40) < 0.05, String(grouped.parts[0].baseWidth));
 
   const siblings = importSvgText(

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Expand, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { curvesToD, placeCurves } from "@/lib/geom";
-import { formatMm, formatPercent } from "@/lib/format";
+import { formatMm } from "@/lib/format";
 import type { NestResult, Part, SheetSettings } from "@/lib/model";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +41,6 @@ export function PreviewStage({
   activeSheet,
   hoveredId,
   dragging,
-  onSheet,
   onHover,
 }: {
   parts: Part[];
@@ -52,7 +51,6 @@ export function PreviewStage({
   activeSheet: number;
   hoveredId: string | null;
   dragging: boolean;
-  onSheet: (index: number) => void;
   onHover: (id: string | null) => void;
 }) {
   const sheet = layoutSettings ?? settings;
@@ -276,49 +274,6 @@ export function PreviewStage({
           </div>
         ) : null}
       </div>
-
-      {result && result.sheetCount > 0 ? (
-        <div className="flex gap-2 overflow-x-auto border-t border-border px-3 py-2">
-          {result.sheets.map((item) => (
-            <button
-              key={item.index}
-              type="button"
-              onClick={() => onSheet(item.index)}
-              className={cn(
-                "w-28 shrink-0 rounded-lg border bg-card p-1.5 text-left",
-                item.index === activeSheet ? "border-[#ff6b00]" : "border-transparent",
-              )}
-            >
-              <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} className="aspect-[3/4] w-full bg-white">
-                <rect width={sheet.width} height={sheet.height} fill="#fbfaf6" stroke="#241f1a" strokeWidth={sheet.width / 80} />
-                {result.placements
-                  .filter((placement) => placement.sheet === item.index)
-                  .map((placement) => {
-                    const part = byId.get(placement.partId);
-                    if (!part) return null;
-                    const d = curvesToD(
-                      placeCurves(
-                        part.curves,
-                        part.baseOuters,
-                        placement.rotation,
-                        part.baseWidth,
-                        part.baseHeight,
-                        part.scale,
-                        placement.x,
-                        placement.y,
-                      ),
-                    );
-                    return <path key={`${placement.partId}-${placement.instance}`} d={d} fill={part.color} fillOpacity={0.9} fillRule="evenodd" />;
-                  })}
-              </svg>
-              <span className="mt-1 flex justify-between font-mono text-[10px]">
-                <span>Лист {item.index + 1}</span>
-                <span>{formatPercent(item.utilization)}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 

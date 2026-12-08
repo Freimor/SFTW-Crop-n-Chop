@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { MmField } from "@/components/mm-field";
+import { curvesToD, placeCurves } from "@/lib/geom";
+import { formatPercent } from "@/lib/format";
 import { SHEET_PRESETS, type NestResult, type Part, type SheetSettings } from "@/lib/model";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +20,9 @@ export function SheetPanel({
   onNest,
   result,
   parts,
+  layoutSettings,
+  activeSheet,
+  onSheet,
 }: {
   settings: SheetSettings;
   onChange: (patch: Partial<SheetSettings>) => void;
@@ -28,13 +33,21 @@ export function SheetPanel({
   onNest: () => void;
   result: NestResult | null;
   parts: Part[];
+  layoutSettings: SheetSettings | null;
+  activeSheet: number;
+  onSheet: (index: number) => void;
 }) {
   const activePreset = SHEET_PRESETS.find(
     (preset) => preset.width === settings.width && preset.height === settings.height,
   );
 
+  const byId = new Map(parts.map((part) => [part.id, part]));
+  const sheet = layoutSettings ?? settings;
+
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex flex-col gap-6 p-4">
       <section className="grid gap-3">
         <h2 className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Заготовка</h2>
         <div className="max-h-40 overflow-y-auto rounded-md border border-border">
@@ -156,7 +169,9 @@ export function SheetPanel({
         </div>
       </section>
 
-      <div className="sticky bottom-0 grid gap-2 border-t border-border bg-background/95 py-3 backdrop-blur-sm">
+        </div>
+      </div>
+      <div className="grid shrink-0 gap-2 border-t border-border px-4 py-3">
         {result?.unplaced.length ? (
           <p className="text-xs leading-5 text-destructive">
             Не поместились:{" "}
@@ -175,6 +190,52 @@ export function SheetPanel({
         {!disabledReason && alert ? <p className="text-xs leading-5 text-destructive">{alert}</p> : null}
         {stale ? <p className="text-xs leading-5 text-muted-foreground">Чертёж устарел. Разложите ещё раз перед экспортом.</p> : null}
       </div>
+      {result && result.sheetCount > 0 ? (
+        <div className="flex max-h-80 min-h-0 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2 lg:max-h-none lg:min-h-36 lg:flex-1">
+          {result.sheets.map((item) => (
+            <button
+              key={item.index}
+              type="button"
+              onClick={() => onSheet(item.index)}
+              className={cn(
+                "flex w-full shrink-0 items-center gap-2 rounded-lg border bg-card p-1.5 text-left",
+                item.index === activeSheet ? "border-[#ff6b00]" : "border-transparent",
+              )}
+            >
+              <svg
+                viewBox={`0 0 ${sheet.width} ${sheet.height}`}
+                className="h-14 w-auto max-w-24 shrink-0 bg-white"
+                style={{ aspectRatio: `${sheet.width} / ${sheet.height}` }}
+              >
+                <rect width={sheet.width} height={sheet.height} fill="#fbfaf6" stroke="#241f1a" strokeWidth={sheet.width / 80} />
+                {result.placements
+                  .filter((placement) => placement.sheet === item.index)
+                  .map((placement) => {
+                    const part = byId.get(placement.partId);
+                    if (!part) return null;
+                    const d = curvesToD(
+                      placeCurves(
+                        part.curves,
+                        part.baseOuters,
+                        placement.rotation,
+                        part.baseWidth,
+                        part.baseHeight,
+                        part.scale,
+                        placement.x,
+                        placement.y,
+                      ),
+                    );
+                    return <path key={`${placement.partId}-${placement.instance}`} d={d} fill={part.color} fillOpacity={0.9} fillRule="evenodd" />;
+                  })}
+              </svg>
+              <span className="min-w-0 text-xs">
+                <span className="block">Лист {item.index + 1}</span>
+                <span className="text-muted-foreground">{formatPercent(item.utilization)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
