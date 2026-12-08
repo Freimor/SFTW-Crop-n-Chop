@@ -112,10 +112,11 @@ export function NestApp() {
   const problem = settingsError(settings) ?? (parts.length === 0 ? "Добавьте хотя бы одну деталь." : null);
 
   async function ingest(list: FileList | File[]) {
+    const files = [...list];
     const imported: Part[] = [];
     const notes: string[] = [];
     const problems: string[] = [];
-    for (const file of list) {
+    for (const file of files) {
       const isSvg = file.name.toLowerCase().endsWith(".svg") || file.type === "image/svg+xml";
       if (!isSvg) {
         problems.push(`${file.name}: нужен файл SVG.`);
@@ -368,8 +369,9 @@ export function NestApp() {
         multiple
         className="hidden"
         onChange={(event) => {
-          if (event.target.files?.length) void ingest(event.target.files);
+          const files = [...(event.target.files ?? [])];
           event.target.value = "";
+          if (files.length) void ingest(files);
         }}
       />
       <input
@@ -379,8 +381,8 @@ export function NestApp() {
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) void openProject(file);
           event.target.value = "";
+          if (file) void openProject(file);
         }}
       />
     </div>
