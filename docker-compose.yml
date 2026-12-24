@@ -8,4 +8,12 @@ services:
       QUEUE_MAX: "40"
       QUEUE_PER_IP: "1"
       TRUST_PROXY: "1"
+      FEEDBACK_DB: /data/feedback.sqlite
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHAT_ID: ""
+    volumes:
+      - crop-data:/data
     restart: unless-stopped
+
+volumes:
+  crop-data:

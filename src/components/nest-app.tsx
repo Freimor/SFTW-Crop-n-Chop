@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FeedbackDialog } from "@/components/feedback-dialog";
 import { Button } from "@/components/ui/button";
 import { PartsPanel } from "@/components/parts-panel";
 import { PreviewStage } from "@/components/preview-stage";
@@ -83,6 +84,7 @@ export function NestApp() {
   const projectRef = useRef<HTMLInputElement>(null);
   const run = useRef(0);
   const [exportOpen, setExportOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   useEffect(() => {
     const stored = loadSettings();
@@ -287,8 +289,16 @@ export function NestApp() {
               </div>
             ) : null}
           </div>
+          <button
+            type="button"
+            onClick={() => setFeedbackOpen(true)}
+            className="h-8 rounded-lg bg-gradient-to-r from-[#e11d48] to-[#7c3aed] px-3 text-xs font-medium text-white"
+          >
+            Сообщить о баге или предложить фичу
+          </button>
         </div>
       </header>
+      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       <div className="shrink-0 border-b border-border bg-card/70 px-4 py-2">
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] font-normal text-muted-foreground">
           <span>{busy && progress ? `${progress.placed} из ${progress.total}` : ""}</span>

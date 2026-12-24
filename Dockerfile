@@ -18,8 +18,9 @@ ENV QUEUE_SLOTS=4
 ENV QUEUE_MAX=40
 ENV QUEUE_PER_IP=1
 ENV TRUST_PROXY=1
-RUN addgroup -S crop && adduser -S crop -G crop
+RUN addgroup -S crop && adduser -S crop -G crop && mkdir -p /data && chown crop:crop /data
 COPY --from=build --chown=crop:crop /app/.next/standalone ./
 USER crop
+ENV FEEDBACK_DB=/data/feedback.sqlite
 EXPOSE 3847
 CMD ["node", "server.js"]
