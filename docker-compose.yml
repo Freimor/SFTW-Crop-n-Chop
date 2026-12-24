@@ -1,0 +1,11 @@
+services:
+  crop:
+    build: .
+    ports:
+      - "3847:3847"
+    environment:
+      QUEUE_SLOTS: "2"
+      QUEUE_MAX: "40"
+      QUEUE_PER_IP: "1"
+      TRUST_PROXY: "1"
+    restart: unless-stopped

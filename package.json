@@ -12,7 +12,7 @@
     "desktop": "electron desktop/main.cjs",
     "dist:win": "next build && node scripts/prepare-standalone.mjs && electron-builder --win --x64",
     "lint": "eslint",
-    "test": "tsx --test tests/layout.test.ts"
+    "test": "tsx --test tests/layout.test.ts tests/queue.test.ts"
   },
   "build": {
     "appId": "lab21.cropnchop",

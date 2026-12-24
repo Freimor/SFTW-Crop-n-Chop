@@ -1,5 +1,10 @@
 import { NestApp } from "@/components/nest-app";
+import { QueueGate } from "@/components/queue-gate";
 
 export default function Page() {
-  return <NestApp />;
+  return (
+    <QueueGate>
+      <NestApp />
+    </QueueGate>
+  );
 }
