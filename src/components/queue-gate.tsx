@@ -84,8 +84,7 @@ export function QueueGate({ children }: { children: ReactNode }) {
         {!error && !view ? <p className="mt-3 text-sm leading-6 text-muted-foreground">Проверяю очередь…</p> : null}
         {view?.state === "waiting" ? (
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Сейчас внутри {view.active} из {view.slots}.{" "}
-            {view.position <= 1 ? "Вы следующий." : `Перед вами ${view.position - 1}.`} Ваше место: {view.position}.
+            Ты в очереди. Твое место - {view.position}
           </p>
         ) : null}
         {view?.state === "full" ? (
