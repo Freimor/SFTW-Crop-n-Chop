@@ -10,6 +10,7 @@ services:
       TRUST_PROXY: "1"
       FEEDBACK_DB: /data/feedback.sqlite
       TELEGRAM_CREDENTIALS: /data/telegram.json
+      TELEGRAM_PROXY: ""
     volumes:
       - crop-data:/data
     restart: unless-stopped

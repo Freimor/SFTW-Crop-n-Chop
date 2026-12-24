@@ -1,3 +1,4 @@
+import { ProxyAgent, fetch as proxyFetch } from "undici";
 import { markNotified, saveFeedback, wordCount, type FeedbackKind } from "@/lib/feedback-store";
 import { clientIp, rateLimited, reject, sameOrigin } from "@/lib/queue-http";
 import { readTelegramCredentials } from "@/lib/telegram-credentials";
@@ -32,17 +33,23 @@ async function notifyTelegram(kind: FeedbackKind, text: string): Promise<boolean
   if (!credentials) return false;
   const { botToken: token, chatId } = credentials;
   const label = kind === "bug" ? "Баг" : "Фича";
+  const proxy = process.env.TELEGRAM_PROXY?.trim();
+  const dispatcher = proxy ? new ProxyAgent(proxy) : undefined;
   try {
-    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const response = await proxyFetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
         text: `Crop 'n' Chop\n${label}\n\n${text}`,
       }),
+      dispatcher,
+      signal: AbortSignal.timeout(15000),
     });
     return response.ok;
   } catch {
     return false;
+  } finally {
+    await dispatcher?.close();
   }
 }
