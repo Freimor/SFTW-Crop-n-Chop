@@ -189,7 +189,7 @@ export function PreviewStage({
         }}
       >
         {stale && result ? (
-          <div className="pointer-events-none absolute inset-x-3 top-3 z-10 rounded-lg bg-foreground px-3 py-2 text-center text-xs text-background">
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-10 rounded-lg border border-[#ff6b00] bg-[#2a2a2a] px-3 py-2 text-center text-xs text-[#f5f5f5]">
             Параметры изменились. Разложите заново — текущий чертёж уже не совпадает с настройками.
           </div>
         ) : null}

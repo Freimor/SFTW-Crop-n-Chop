@@ -361,7 +361,14 @@ export function NestApp() {
             }
             onWidth={(id, width) => setParts((current) => current.map((part) => (part.id === id ? withWidth(part, width) : part)))}
             onRotate={(id, allow) => setParts((current) => current.map((part) => (part.id === id ? { ...part, allowRotate: allow } : part)))}
-            onRemove={(id) => setParts((current) => current.filter((part) => part.id !== id))}
+            onRemove={(id) => {
+              setParts((current) => current.filter((part) => part.id !== id));
+              setFrozen((current) => {
+                if (!current) return current;
+                const stillThere = parts.some((part) => part.id !== id);
+                return stillThere ? current : null;
+              });
+            }}
           />
         </aside>
       </div>

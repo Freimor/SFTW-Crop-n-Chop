@@ -189,15 +189,16 @@ export function SheetPanel({
         </div>
       </div>
       <div className="grid shrink-0 gap-2 border-t border-border px-4 py-3">
-        {result?.unplaced.length ? (
+        {!stale && result?.unplaced.some((item) => parts.some((part) => part.id === item.partId)) ? (
           <p className="text-xs leading-5 text-destructive">
             Не поместились:{" "}
             {result.unplaced
+              .filter((item) => parts.some((part) => part.id === item.partId))
               .map((item) => {
                 const part = parts.find((candidate) => candidate.id === item.partId);
-                return `${part?.name ?? "деталь"} ×${item.count}`;
+                return `${part?.name ?? "деталь"} ×${item.count}. ${item.reason}`;
               })
-              .join(", ")}
+              .join(" ")}
           </p>
         ) : null}
         <Button type="button" size="lg" className="w-full" disabled={busy || Boolean(disabledReason)} onClick={onNest}>
