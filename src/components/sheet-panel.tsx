@@ -119,9 +119,9 @@ export function SheetPanel({
           <div className="grid grid-cols-3 gap-1.5">
             {(
               [
-                ["none", "Нет"],
+                ["none", "Без поворота"],
                 ["quarter", "90°"],
-                ["free", "Любой"],
+                ["free", "Под любым углом"],
               ] as const
             ).map(([mode, label]) => (
               <button
@@ -130,7 +130,7 @@ export function SheetPanel({
                 aria-pressed={settings.rotationMode === mode}
                 onClick={() => onChange(mode === "free" ? { rotationMode: mode, angleStep: 5 } : { rotationMode: mode })}
                 className={cn(
-                  "rounded-lg border px-2 py-1.5 text-xs",
+                  "rounded-lg border px-1 py-1.5 text-[11px] leading-tight",
                   settings.rotationMode === mode ? "border-[#ff6b00] bg-[#ff6b00] text-white" : "border-border bg-card hover:bg-[#545454]",
                 )}
               >
@@ -140,20 +140,26 @@ export function SheetPanel({
           </div>
         </div>
         <div className="grid gap-1.5">
-          <span className="text-xs text-muted-foreground">Шаг сетки</span>
+          <span className="text-xs text-muted-foreground">Точность укладки (влияет на производительность)</span>
           <div className="grid grid-cols-3 gap-1.5">
-            {[1, 2, 5].map((step) => (
+            {(
+              [
+                [1, "Точно"],
+                [2, "Оптимально"],
+                [5, "Быстро"],
+              ] as const
+            ).map(([step, label]) => (
               <button
                 key={step}
                 type="button"
                 aria-pressed={settings.step === step}
                 onClick={() => onChange({ step })}
                 className={cn(
-                  "rounded-lg border px-2 py-1.5 font-mono text-xs",
+                  "rounded-lg border px-1 py-1.5 text-[11px] leading-tight",
                   settings.step === step ? "border-[#ff6b00] bg-[#ff6b00] text-white" : "border-border bg-card hover:bg-[#545454]",
                 )}
               >
-                {step} мм
+                {label}
               </button>
             ))}
           </div>

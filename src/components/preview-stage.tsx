@@ -196,10 +196,7 @@ export function PreviewStage({
         {!parts.length ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
             <div className="max-w-sm rounded-xl border border-border bg-card/95 px-5 py-4 text-center shadow-sm">
-              <p className="font-mono text-sm tracking-[0.12em] uppercase">Перетащите SVG сюда</p>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Каждый файл — деталь или набор контуров. Потом укажите, сколько штук положить на листы.
-              </p>
+              <p className="text-sm font-medium tracking-wide">Drop .SVG</p>
             </div>
           </div>
         ) : null}
