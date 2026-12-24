@@ -57,8 +57,8 @@ export function SheetPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="flex flex-col gap-6 p-4">
+      <div className="shrink-0">
+        <div className="flex flex-col gap-4 p-4">
       <section className="grid gap-3">
         <h2 className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Заготовка</h2>
         <div className="max-h-40 overflow-y-auto rounded-md border border-border">
@@ -189,18 +189,6 @@ export function SheetPanel({
         </div>
       </div>
       <div className="grid shrink-0 gap-2 border-t border-border px-4 py-3">
-        {!stale && result?.unplaced.some((item) => parts.some((part) => part.id === item.partId)) ? (
-          <p className="text-xs leading-5 text-destructive">
-            Не поместились:{" "}
-            {result.unplaced
-              .filter((item) => parts.some((part) => part.id === item.partId))
-              .map((item) => {
-                const part = parts.find((candidate) => candidate.id === item.partId);
-                return `${part?.name ?? "деталь"} ×${item.count}. ${item.reason}`;
-              })
-              .join(" ")}
-          </p>
-        ) : null}
         <Button type="button" size="lg" className="w-full" disabled={busy || Boolean(disabledReason)} onClick={onNest}>
           {busy ? "Раскладываю…" : "Разложить"}
         </Button>
@@ -209,7 +197,7 @@ export function SheetPanel({
         {stale ? <p className="text-xs leading-5 text-muted-foreground">Чертёж устарел. Разложите ещё раз перед экспортом.</p> : null}
       </div>
       {result && result.sheetCount > 0 ? (
-        <div ref={listRef} className="flex max-h-80 min-h-0 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2 lg:max-h-none lg:min-h-36 lg:flex-1">
+        <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2">
           {result.sheets.map((item) => {
             const holds = hotSheets.has(item.index);
             return (

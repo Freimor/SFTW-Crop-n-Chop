@@ -341,6 +341,7 @@ export function NestApp() {
             note={note}
             warnings={warnings}
             hoveredId={hoveredId}
+            unfitIds={!stale && frozen ? frozen.result.unplaced.map((item) => item.partId) : []}
             onUnitMode={setUnitMode}
             onSplit={setSplit}
             onUpload={() => fileRef.current?.click()}

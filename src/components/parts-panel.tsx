@@ -34,6 +34,7 @@ export function PartsPanel({
   note,
   warnings,
   hoveredId,
+  unfitIds,
   onUnitMode,
   onSplit,
   onUpload,
@@ -51,6 +52,7 @@ export function PartsPanel({
   note: string;
   warnings: string[];
   hoveredId: string | null;
+  unfitIds: string[];
   onUnitMode: (mode: UnitMode) => void;
   onSplit: (mode: SplitMode) => void;
   onUpload: () => void;
@@ -130,6 +132,7 @@ export function PartsPanel({
             key={part.id}
             part={part}
             active={hoveredId === part.id}
+            unfit={unfitIds.includes(part.id)}
             onHover={onHover}
             onRename={onRename}
             onQuantity={onQuantity}
@@ -146,6 +149,7 @@ export function PartsPanel({
 function PartCard({
   part,
   active,
+  unfit,
   onHover,
   onRename,
   onQuantity,
@@ -155,6 +159,7 @@ function PartCard({
 }: {
   part: Part;
   active: boolean;
+  unfit: boolean;
   onHover: (id: string | null) => void;
   onRename: (id: string, name: string) => void;
   onQuantity: (id: string, quantity: number) => void;
@@ -168,8 +173,9 @@ function PartCard({
   const pad = Math.max(size.width, size.height) * 0.08;
 
   return (
+    <div>
     <article
-      className={cn("rounded-lg border bg-card p-2.5", active ? "border-foreground" : "border-border")}
+      className={cn("rounded-lg border bg-card p-2.5", active ? "border-foreground" : "border-border", unfit && "opacity-40")}
       onMouseEnter={() => onHover(part.id)}
       onMouseLeave={() => onHover(null)}
     >
@@ -234,5 +240,11 @@ function PartCard({
         </div>
       </div>
     </article>
+    {unfit ? (
+      <p className="mt-1 rounded-lg border border-border bg-[#2a2a2a] px-3 py-2 text-xs leading-5 text-muted-foreground">
+        Не помещается при текущих настройках
+      </p>
+    ) : null}
+    </div>
   );
 }
