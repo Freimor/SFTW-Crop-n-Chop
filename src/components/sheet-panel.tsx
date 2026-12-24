@@ -56,7 +56,7 @@ export function SheetPanel({
   }, [hoveredId]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex flex-col">
       <div className="shrink-0">
         <div className="flex flex-col gap-4 p-4">
       <section className="grid gap-3">
@@ -197,7 +197,7 @@ export function SheetPanel({
         {stale ? <p className="text-xs leading-5 text-muted-foreground">Чертёж устарел. Разложите ещё раз перед экспортом.</p> : null}
       </div>
       {result && result.sheetCount > 0 ? (
-        <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2">
+        <div ref={listRef} className="flex max-h-80 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2">
           {result.sheets.map((item) => {
             const holds = hotSheets.has(item.index);
             return (

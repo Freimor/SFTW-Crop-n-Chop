@@ -313,7 +313,7 @@ export function NestApp() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-        <aside className="order-2 flex min-h-0 flex-col border-border lg:order-1 lg:w-[320px] lg:shrink-0 lg:overflow-hidden lg:border-r">
+        <aside className="order-2 flex min-h-0 flex-col border-border lg:order-1 lg:w-[320px] lg:shrink-0 lg:overflow-y-auto lg:border-r">
           <SheetPanel
             settings={settings}
             onChange={(patch) => setSettings((current) => ({ ...current, ...patch }))}
