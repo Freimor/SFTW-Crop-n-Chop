@@ -22,5 +22,6 @@ RUN addgroup -S crop && adduser -S crop -G crop && mkdir -p /data && chown crop:
 COPY --from=build --chown=crop:crop /app/.next/standalone ./
 USER crop
 ENV FEEDBACK_DB=/data/feedback.sqlite
+ENV TELEGRAM_CREDENTIALS=/data/telegram.json
 EXPOSE 3847
 CMD ["node", "server.js"]

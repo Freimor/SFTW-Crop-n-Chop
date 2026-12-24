@@ -1,5 +1,6 @@
 import { markNotified, saveFeedback, wordCount, type FeedbackKind } from "@/lib/feedback-store";
 import { clientIp, rateLimited, reject, sameOrigin } from "@/lib/queue-http";
+import { readTelegramCredentials } from "@/lib/telegram-credentials";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return reject(403, "Запрос отклонён.");
@@ -27,9 +28,9 @@ export async function POST(request: Request) {
 }
 
 async function notifyTelegram(kind: FeedbackKind, text: string): Promise<boolean> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return false;
+  const credentials = readTelegramCredentials();
+  if (!credentials) return false;
+  const { botToken: token, chatId } = credentials;
   const label = kind === "bug" ? "Баг" : "Фича";
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
